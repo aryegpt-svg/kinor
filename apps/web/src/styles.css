@@ -86,7 +86,10 @@ img, svg { max-width: 100%; }
 .suggest .kind { font-size: 12px; color: var(--ink-3); width: 52px; flex: none; }
 .suggest .sub { font-size: 13px; color: var(--ink-2); margin-left: auto; text-align: right; }
 .tabbar { display: none; }
-@media (max-width: 1240px) { .nav a.opt { display: none; } }
+.nav-more { display: none; }
+.nav-more .menu > .btn { font-size: 15px; font-weight: 400; color: var(--ink-2); padding: 8px 11px; min-height: 0; height: auto; border-radius: 8px; }
+.nav-more .menu > .btn svg { display: none; }
+@media (max-width: 1240px) { .nav a.opt { display: none; } .nav-more { display: block; } }
 @media (max-width: 860px) {
   .nav { display: none; }
   .searchbox { max-width: none; }
@@ -314,6 +317,8 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-height: 32px; }
   .dialog { width: 100%; border-radius: 18px 18px 0 0; max-height: 88vh; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 }
 @keyframes fade { from { opacity: 0; } }
+.dict-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 860px) { .dict-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
 .voicings { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
 .voicing { display: grid; gap: 2px; justify-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px; background: var(--surface); cursor: pointer; text-align: center; }
 .voicing:hover { border-color: var(--ink-3); }

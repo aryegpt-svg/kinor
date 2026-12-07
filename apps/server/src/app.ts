@@ -298,7 +298,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     return { submission: store.reject(requireReviewer(req), (req.params as { id: string }).id, body.note) };
   });
   app.patch('/api/admin/arrangements/:id', async (req) => {
-    const body = z.object({ status: z.enum(['verified', 'community', 'unverified']) }).parse(req.body);
+    const body = z.object({ status: z.enum(['verified', 'community', 'unverified', 'pending']) }).parse(req.body);
     store.setArrangementStatus(requireReviewer(req), (req.params as { id: string }).id, body.status);
     return { ok: true };
   });

@@ -4,7 +4,7 @@
  *  - LocalApi → this device only (used by the single-file preview and as a fallback)
  */
 import type {
-  Arrangement, Catalog, Library, Report, Song, SongDetail, SongSettings, SongSummary, Songbook, SongbookKind,
+  Arrangement, ArrangementStatus, Catalog, Library, Report, Song, SongDetail, SongSettings, SongSummary, Songbook, SongbookKind,
   Submission, SubmissionPayload, SubmissionStatus, SubmissionType, User, Artist,
 } from '@kinor/core';
 
@@ -65,7 +65,8 @@ export interface Api {
   reviewQueue(status?: SubmissionStatus): Promise<Submission[]>;
   approve(id: string, status: 'community' | 'verified', note?: string): Promise<Submission>;
   reject(id: string, note: string): Promise<Submission>;
-  setArrangementStatus(id: string, status: 'verified' | 'community' | 'unverified'): Promise<void>;
+  /** 'pending' hides a published arrangement from the public until a reviewer restores it. */
+  setArrangementStatus(id: string, status: ArrangementStatus): Promise<void>;
   openReports(): Promise<Report[]>;
   resolveReport(id: string): Promise<void>;
 }
@@ -129,7 +130,7 @@ export class HttpApi implements Api {
   async reviewQueue(status: SubmissionStatus = 'pending') { return (await this.req<{ submissions: Submission[] }>('GET', `/api/admin/submissions?status=${status}`)).submissions; }
   async approve(id: string, status: 'community' | 'verified', note?: string) { return (await this.req<{ submission: Submission }>('POST', `/api/admin/submissions/${id}/approve`, { status, note })).submission; }
   async reject(id: string, note: string) { return (await this.req<{ submission: Submission }>('POST', `/api/admin/submissions/${id}/reject`, { note })).submission; }
-  async setArrangementStatus(id: string, status: 'verified' | 'community' | 'unverified') { await this.req('PATCH', `/api/admin/arrangements/${id}`, { status }); }
+  async setArrangementStatus(id: string, status: ArrangementStatus) { await this.req('PATCH', `/api/admin/arrangements/${id}`, { status }); }
   async openReports() { return (await this.req<{ reports: Report[] }>('GET', '/api/admin/reports')).reports; }
   async resolveReport(id: string) { await this.req('POST', `/api/admin/reports/${id}/resolve`); }
 }

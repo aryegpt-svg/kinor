@@ -2,7 +2,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { suggest, type Suggestion } from '@kinor/core';
 import { Icon, Logo } from './icons';
-import { Link } from './ui';
+import { Link, Menu } from './ui';
 import { navigate, useRoute, type RouteName } from '../lib/router';
 import { useApp } from '../lib/store';
 
@@ -92,6 +92,14 @@ export function Header() {
         <SearchBox initial={route.name === 'search' ? route.query.get('q') ?? '' : ''} />
         <nav className="nav" aria-label="Main">
           {NAV.map((n) => <Link key={n.to} to={n.to} className={n.opt ? 'opt' : undefined} aria-current={active(n.to) ? 'page' : undefined}>{n.label}</Link>)}
+          <div className="nav-more">
+            <Menu label="More" items={[
+              { label: 'Strumming patterns', icon: 'hand', onClick: () => navigate('strumming') },
+              { label: 'Tuner & metronome', icon: 'tune', onClick: () => navigate('tools') },
+              { label: 'Community', icon: 'users', onClick: () => navigate('community') },
+              { label: 'Content & copyright', icon: 'shield', onClick: () => navigate('about') },
+            ]} />
+          </div>
           {(user?.role === 'reviewer' || user?.role === 'admin') && <Link to="review" aria-current={route.name === 'review' ? 'page' : undefined}>Review</Link>}
           <Link to="account" aria-current={route.name === 'account' ? 'page' : undefined}>{api.mode === 'server' && !user ? 'Sign in' : 'Account'}</Link>
         </nav>

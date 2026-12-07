@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { REPORT_REASONS, STATUS_DESCRIPTIONS, type Arrangement, type Report, type SongDetail, type SongSettings } from '@kinor/core';
+import { REPORT_REASONS, STATUS_DESCRIPTIONS, type Arrangement, type ArrangementStatus, type Report, type SongDetail, type SongSettings } from '@kinor/core';
 import { DIFFICULTY_LABELS, chordToString, keyToString, patternsFor, suggestPattern, type TimeSignature } from '@kinor/theory';
 import { ChordSheet, type ChordText } from '../components/ChordSheet';
 import { ChordDiagram, Pips } from '../components/ChordDiagram';
@@ -198,11 +198,11 @@ function ArrangementCard({ detail, arr, onPick }: { detail: SongDetail; arr: Arr
       {reviewer && (
         <label className="field"><span>Status (reviewers)</span>
           <select value={status} onChange={async (e) => {
-            const v = e.target.value as 'verified' | 'community' | 'unverified';
+            const v = e.target.value as ArrangementStatus;
             const ok = await run(() => api.setArrangementStatus(arr.id, v), 'Status updated');
             if (ok !== undefined) setStatus(v);
           }}>
-            <option value="verified">Verified</option><option value="community">Community submitted</option><option value="unverified">Unverified</option>
+            <option value="verified">Verified</option><option value="community">Community submitted</option><option value="unverified">Unverified</option><option value="pending">Hidden from the public (awaiting review)</option>
           </select>
         </label>
       )}

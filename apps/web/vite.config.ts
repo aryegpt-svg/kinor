@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => ({
     sourcemap: mode !== 'preview',
     assetsInlineLimit: mode === 'preview' ? 100_000_000 : 4096,
     cssCodeSplit: false,
-    rollupOptions: mode === 'preview' ? { output: { inlineDynamicImports: true } } : {},
+    rollupOptions: mode === 'preview' ? { output: { codeSplitting: false } } : {},
   },
   server: {
     port: 5173,

@@ -241,4 +241,23 @@ describe('community workflow', () => {
     await api(rev.cookie).patch('/api/admin/arrangements/r-dayenu', { status: 'verified' });
     expect((await api().get('/api/songs/dayenu')).json().arrangements[0].status).toBe('verified');
   });
+
+  it('lists copyright reports first and lets a reviewer hide and restore an arrangement', async () => {
+    const user = await register('takedown@example.com');
+    const rev = await reviewer();
+    await api(user.cookie).post('/api/arrangements/r-tumbalalaika/reports', { reason: 'wrong-lyrics', details: 'Verse 2 typo' });
+    const cr = (await api(user.cookie).post('/api/arrangements/r-tumbalalaika/reports', { reason: 'copyright', details: 'I hold the rights to this arrangement' })).json().report;
+    const open = (await api(rev.cookie).get('/api/admin/reports')).json().reports;
+    expect(open[0].id).toBe(cr.id);
+
+    expect((await api(user.cookie).patch('/api/admin/arrangements/r-tumbalalaika', { status: 'pending' })).statusCode).toBe(403);
+    await api(rev.cookie).patch('/api/admin/arrangements/r-tumbalalaika', { status: 'pending' });
+    expect((await api().get('/api/songs/tumbalalaika')).json().arrangements).toEqual([]);
+    const summary = (await api().get('/api/catalog')).json().songs.find((x: { slug: string }) => x.slug === 'tumbalalaika');
+    expect(summary.arrangementCount).toBe(0);
+    // Reviewers still see it, so they can restore it.
+    expect((await api(rev.cookie).get('/api/songs/tumbalalaika')).json().arrangements).toHaveLength(1);
+    await api(rev.cookie).patch('/api/admin/arrangements/r-tumbalalaika', { status: 'unverified' });
+    expect((await api().get('/api/songs/tumbalalaika')).json().arrangements).toHaveLength(1);
+  });
 });

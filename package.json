@@ -3,7 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "description": "Kinor - the Jewish guitar songbook: chords, transposition, capo engine, Make It Easier, play-along.",
-  "workspaces": ["packages/*", "apps/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "type": "module",
   "scripts": {
     "dev": "npm run dev --workspace @kinor/server & npm run dev --workspace @kinor/web",
@@ -21,5 +24,8 @@
     "typescript": "~5.9.0",
     "vitest": "^5.1.2",
     "tsx": "^4.23.0"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

@@ -87,8 +87,8 @@ export function navigate(name: RouteName, param?: string, query?: Record<string,
     if (location.hash === target || (target === '' && !location.hash)) {
       emit();
     } else if (opts.replace) {
-      history.replaceState(null, '', target || location.pathname + location.search);
-      emit();
+      // Some sandboxed frames refuse history changes; fall back to a normal hash change.
+      try { history.replaceState(null, '', target || location.pathname + location.search); emit(); } catch { location.hash = target; }
     } else {
       location.hash = target;
     }

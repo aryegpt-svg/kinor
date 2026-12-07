@@ -1,0 +1,125 @@
+# Architecture
+
+Kinor is an npm-workspaces monorepo with four parts. Each part depends only on the parts listed above it:
+
+```
+packages/theory   pure TypeScript, no I/O       ← the music: correct, tested, reusable
+packages/core     types, seed catalogue, search ← the domain
+apps/server       Fastify + SQLite              ← accounts, storage, community, review
+apps/web          React 19 + Vite               ← the product
+```
+
+The theory engine has no UI, storage or network code. The web app, the server and any future mobile app all call it directly, so a capo or transposition result is the same everywhere.
+
+## 1. Theory engine (`packages/theory`)
+
+| Module | Responsibility |
+|---|---|
+| `notes.ts` | Spelled notes (letter + accidental), pitch classes, MIDI and frequency |
+| `keys.ts` | Keys in major, minor (natural and harmonic), freygish (Ahava Rabbah), Dorian (close to Mi Sheberach), Mixolydian (Adonai Malach) and Phrygian. Signatures, conventional spelling, key distance. |
+| `chords.ts` | Chord symbol parser and printer for 35 qualities (triads, sus, add, 6, 7ths, 9/11/13, altered, slash chords), notes and degrees |
+| `transpose.ts` | Key-aware transposition with correct enharmonic spelling (B♭ in F, A♯ in F♯) |
+| `guitar.ts` | Fret arrays, validation, finger assignment, barre detection, difficulty (1–5 stars), transition cost |
+| `voicings.ts`, `voicing-data.ts` | Curated open and barre shapes, CAGED-derived movable shapes, and a constrained search for anything else. Each voicing is checked to contain exactly the chord's required notes. |
+| `analysis.ts` | Key detection (weights diatonic fit, the first and last chord, and V→I cadences), Roman numerals, progression fingerprints |
+| `arrange.ts` | Transposition, capo and Make It Easier together (below) |
+| `sheet.ts` | ChordPro and chords-over-lyrics parsing, section detection, lyric stripping, serialisation, RTL detection |
+| `rhythm.ts` | Strumming patterns (4/4, 3/4, 6/8, kumzitz, ballad, simcha, fingerpicking), count labels, pattern suggestion |
+
+### Source, sounding and shape chords
+
+The engine keeps three chord spaces apart. Most capo bugs come from mixing them up.
+
+* **Source chord**: as written in the arrangement, at concert pitch in the original key.
+* **Sounding chord**: what the audience hears, after transposition. A capo never changes it.
+* **Shape chord**: what the guitarist fingers, which is the sounding chord minus the capo.
+
+`arrange(sequence, key, { transpose, capo, level, authorCapo, preferences })` returns, for every source symbol, a `DisplayChord { sounding, shape, voicing, substitution? }` plus the sounding key, shape key, capo, ranked capo options and a plain-language explanation. The UI shows either shapes or concert chords. With capo 0 they are identical.
+
+### Capo ranking
+
+For each capo position from 0 to 7, the engine plans the whole song: it picks a voicing for every shape, then refines the picks so that neighbouring chords move easily. A plan's score adds up:
+
+* the difficulty of each voicing, weighted by how often the chord is played
+* transition cost between consecutive chords
+* a penalty for each distinct full barre (heavier at Beginner)
+* a small penalty that grows with the capo position, and a steep one from fret 7 up
+
+The lowest score is recommended. The others are listed with their shape key, number of barre chords and a label ("Easiest", "Alternative", "Original shapes"). A manual capo always wins over the automatic choice.
+
+### Make It Easier
+
+Simplification happens in shape space, because that is where difficulty lives. Every substitution is mapped back to a sounding chord, so `sounding = shape + capo` always holds. Allowed substitutions keep the chord's harmonic function:
+
+| Kind | Example | Rule |
+|---|---|---|
+| extension | G9 → G7, Cmaj9 → Cmaj7 | drop upper extensions |
+| bass | D/F♯ → D | slash bass is optional on guitar |
+| triad | Fmaj7 → F, Bm7 → Bm | reduce to the basic triad (Beginner) |
+| sus | Dsus4 → D | play the chord it resolves to |
+| dominant | G♯dim7 → E7 | a diminished 7th works as a rootless dominant |
+| half-dim | Bm7♭5 → Dm | the minor triad a minor third up shares three of its four notes |
+| colour | C → Cmaj7, Am → Am7 | added only when the easier shape has the extra note and it fits the key |
+
+**Original** never substitutes. **Intermediate** only picks easier fingerings and capo positions. **Beginner** may substitute, and it explains every change ("F → Fmaj7: adds a soft E on top of the same chord"). A person's saved fingering for a shape (chord preferences) overrides the automatic choice at every level.
+
+## 2. Core (`packages/core`)
+
+* `types.ts`: Song, Artist, Category, Arrangement (with `status: verified | community | pending | unverified`, `lyricsAuthorised`, `rightsBasis`), Songbook, Submission, Report, User and SongSettings.
+* `seed.ts`: 14 categories, 19 artists, 33 songs. 12 public-domain songs have charts (14 arrangements, all **Unverified**). The other songs are catalogue entries only (title, artist, category, language) with no chords or lyrics.
+* `search.ts`: an in-memory index used by both the server and the client. It strips niqqud and normalises Hebrew final letters. It matches transliteration variants by reducing Latin and Hebrew spellings to the same consonant skeleton (Shabbos/Shabbat, ch/kh/h, tz/ts, doubled letters, Ashkenazi tav), tolerates typos with trigrams, and searches progressions ("Am Dm E7" matches songs containing that progression in any key, through Roman-numeral fingerprints).
+
+## 3. Server (`apps/server`)
+
+Fastify 5, `node:sqlite` and zod. A single process serves both `/api/*` and the built web app.
+
+**Schema** (`db.ts`, versioned migrations): users, sessions, categories, artists, albums, songs, song_artists, song_categories, arrangements, arrangement_sections, arrangement_revisions, capo_recommendations, chords, chord_fingerings, favourites, songbooks, songbook_items, recent_plays, user_song_settings, user_chord_preferences, submissions, submission_votes, ratings, reports, schema_version.
+
+**API**
+
+| Area | Routes |
+|---|---|
+| Catalogue | `GET /api/catalog`, `/api/songs/:slug`, `/api/artists/:slug`, `/api/search`, `/api/suggest`, `/api/shared/:token` |
+| Auth | `POST /api/auth/register`, `/login`, `/logout`, `GET /api/auth/me`, `PATCH /api/me` |
+| Library | `GET /api/library`, `PUT/DELETE /api/favourites/:songId`, `POST /api/recent`, `PUT /api/settings/:songId`, `PUT /api/chord-preferences` |
+| Songbooks | `POST /api/songbooks`, `PATCH/DELETE /api/songbooks/:id`, items, `POST /api/songbooks/:id/share` |
+| Personal songs | `POST /api/my-songs`, `PATCH/DELETE /api/my-songs/:songId` |
+| Community | `POST /api/submissions`, `GET /api/submissions/mine`, `GET /api/requests`, ratings, reports |
+| Review | `GET /api/admin/submissions`, approve, reject, `PATCH /api/admin/arrangements/:id`, reports, resolve, stats |
+
+**Security**
+
+* Passwords are hashed with scrypt (salted, with parameters stored in the hash) and compared in constant time.
+* Sessions use a random 32-byte token. Only its SHA-256 is stored. The cookie is HttpOnly and SameSite=Lax, Secure in production, and lasts 30 days.
+* CSRF: every state-changing request must carry `X-Kinor-Client: web`. A cross-site form cannot set that header.
+* Rate limits apply to auth attempts and writes. All input is validated with zod.
+* Lyrics are stripped from any submission whose sender has not confirmed the right to share them. Private songs, and the artist names typed into them, never reach the public catalogue. Reviewers see a private song only while a submission for it is pending.
+
+## 4. Web app (`apps/web`)
+
+React 19 with no UI framework. The CSS design system is in `src/styles.css` (warm off-white, charcoal and one gold accent, with a full dark theme).
+
+* **Two modes from one codebase.** `server` mode uses path routing and `HttpApi`. `local` mode is the single-file preview: it uses hash routing and `LocalApi`, which keeps the library, songbooks and personal songs in localStorage (in memory if storage is blocked). Features that need a server or a microphone explain why they are missing instead of failing.
+* **State** (`lib/store.tsx`) holds the catalogue, search index, user, library and toasts. Per-song settings (level, transpose, capo) are saved per account, or on the device for guests.
+* **Audio** (`lib/audio.ts`) uses Karplus-Strong string synthesis for chords, arpeggios, strums and reference tones, plus a look-ahead scheduler for the metronome and strumming playback. It uses no recordings at all.
+* **Tuner** (`lib/tuner.ts`) runs YIN pitch detection on microphone input and supports 8 tunings.
+* **Play-along** has three modes: manual, auto-scroll and hands-free. Auto-scroll timing is estimated from chord count × beats × tempo, then adjusted by a per-song speed. The page also supports a count-in, a screen wake lock, keyboard and Bluetooth page-turner pedals, tap zones and Web Speech voice commands where the browser supports them.
+* **Offline** (server mode): a service worker caches the app shell, catalogue and opened songs. The "Save for offline" action in the library prefetches every song in your library. Account and library API responses are never cached.
+
+## 5. Tests
+
+* `packages/theory/test`: 77 tests. They cover spelling, transposition in every key, chord parsing, voicing validity (each shape contains the chord's notes), capo/shape/sounding consistency, simplification that keeps function, key detection and ChordPro parsing.
+* `packages/core/test`: 13 tests for the seed catalogue and search (Hebrew, transliteration, typos, progressions).
+* `apps/server/test`: 17 API tests for auth, CSRF, ownership, privacy, sharing, the full submission → review → publish workflow, ratings, reports and takedown.
+* `tests/e2e`: Playwright walkthroughs of the server build and the preview build at desktop, tablet and phone widths. They cover search, song tools, play-along, library, sharing, private songs, the submission → approval flow, layout overflow and console errors. They run by hand for now, not in CI.
+
+## 6. Scaling plan
+
+| Now | When it is needed |
+|---|---|
+| SQLite in one file | Postgres (the store layer is the only module that speaks SQL) |
+| In-memory search | Postgres trigram/FTS, or Meilisearch/Typesense with a Hebrew analyser |
+| One Node process | Several stateless API instances behind a load balancer (sessions are in the DB) |
+| Static files served by Fastify | A CDN for the web build |
+| Synthesised audio only | Licensed audio and video embeds through rights-holder partners |
+| Manual review queue | Reviewer roles per category, trust levels, diff view, email notifications |

@@ -53,7 +53,7 @@ export function ChordsPage() {
   return (
     <div className="wrap page">
       <PageHead title="Chord dictionary" sub="Every chord with its notes, several ways to play it, and how hard each one is. Tap a diagram to hear it." />
-      <div className="song-grid" style={{ gridTemplateColumns: 'minmax(0, 340px) minmax(0, 1fr)' }}>
+      <div className="dict-grid">
         <div className="stack">
           <label className="field"><span>Type a chord</span>
             <input type="text" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="e.g. F#m7, Bb/D, Esus4, C7b9" aria-invalid={!!typed.trim() && !typedChord} />

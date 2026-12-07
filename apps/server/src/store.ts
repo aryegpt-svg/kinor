@@ -188,9 +188,9 @@ export class Store {
     const isReviewer = viewer && (viewer.role === 'admin' || viewer.role === 'reviewer');
     // Private songs belong to their owner. Reviewers may only open one that is awaiting review.
     const underReview = isReviewer && song.isPrivate && !!this.db.prepare("SELECT 1 FROM submissions WHERE song_id = ? AND status = 'pending'").get(song.id);
-    if (song.isPrivate && song.ownerId !== viewer?.id && !underReview) throw new NotFound('Song not found');
+    if (song.isPrivate && (!viewer || song.ownerId !== viewer.id) && !underReview) throw new NotFound('Song not found');
     const arrRows = this.db.prepare('SELECT * FROM arrangements WHERE song_id = ? ORDER BY created_at').all(song.id) as Row[];
-    let arrangements = arrRows.map((r) => this.toArrangement(r)).filter((a) => a.status !== 'pending' || a.createdBy === viewer?.id || isReviewer);
+    let arrangements = arrRows.map((r) => this.toArrangement(r)).filter((a) => a.status !== 'pending' || (!!viewer && a.createdBy === viewer.id) || isReviewer);
     if (song.catalogOnly) arrangements = [];
     // Lyrics that may not be displayed never leave the server.
     arrangements = arrangements.map((a) => (a.lyricsAuthorised ? a : { ...a, chordpro: serializeChordPro(stripLyrics(parseChordPro(a.chordpro))) }));
@@ -622,7 +622,8 @@ export class Store {
 
   reports(status: Report['status'] = 'open'): Report[] {
     return (this.db.prepare(`SELECT r.*, a.song_id, u.display_name AS reporter FROM reports r JOIN arrangements a ON a.id = r.arrangement_id
-      LEFT JOIN users u ON u.id = r.user_id WHERE r.status = ? ORDER BY r.created_at`).all(status) as Row[]).map((r) => ({
+      LEFT JOIN users u ON u.id = r.user_id WHERE r.status = ?
+      ORDER BY CASE WHEN r.reason = 'copyright' THEN 0 ELSE 1 END, r.created_at`).all(status) as Row[]).map((r) => ({
       id: String(r.id), arrangementId: String(r.arrangement_id), songId: String(r.song_id), reason: r.reason as Report['reason'],
       details: String(r.details), status: r.status as Report['status'], createdAt: String(r.created_at), reporterName: s(r.reporter),
     }));

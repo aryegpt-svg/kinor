@@ -15,6 +15,8 @@ type Mode = 'manual' | 'auto' | 'hands-free';
 interface SpeechRec { continuous: boolean; interimResults: boolean; lang: string; start(): void; stop(): void; onresult: ((e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null }
 
 function getSpeech(): (new () => SpeechRec) | null {
+  // The single-file preview runs in a sandboxed frame that refuses the microphone.
+  if (__KINOR_MODE__ === 'local') return null;
   const w = window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
@@ -295,7 +297,7 @@ export function PlayPage({ slug }: { slug: string }) {
             <button className={'btn' + (listening ? ' gold' : '')} onClick={() => (listening ? stopListening() : startListening())} aria-pressed={listening}>
               <Icon name="mic" />{listening ? 'Listening: say next, back, stop, faster' : 'Voice commands'}
             </button>
-          ) : <span className="small muted">Voice commands aren't supported in this browser. Tap zones and pedals work.</span>
+          ) : <span className="small muted">{__KINOR_MODE__ === 'local' ? 'Voice control needs the full app. Tap zones and pedals work.' : "Voice commands aren't supported in this browser. Tap zones and pedals work."}</span>
         )}
         <button className="btn ghost" onClick={() => { scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }); setPlaying(false); }}><Icon name="up" />Top</button>
       </div>
