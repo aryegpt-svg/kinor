@@ -142,6 +142,8 @@ describe('personal library', () => {
     // Not public, not visible to others.
     const cat = (await api().get('/api/catalog')).json();
     expect(cat.songs.some((s: { title: string }) => s.title === 'My Song')).toBe(false);
+    expect(cat.artists.some((a: { name: string }) => a.name === 'Me')).toBe(false);
+    expect((await api().get('/api/artists/me')).statusCode).toBe(404);
     const other = await register('other@example.com');
     expect((await api(other.cookie).get(`/api/songs/${res.song.slug}`)).statusCode).toBe(404);
     // Reviewers can open private songs only while they are awaiting review.

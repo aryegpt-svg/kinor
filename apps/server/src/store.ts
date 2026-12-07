@@ -162,7 +162,12 @@ export class Store {
     if (this.catalogCache) return this.catalogCache;
     const songs = this.songsWhere('is_private = 0');
     const arrangements = (this.db.prepare("SELECT * FROM arrangements WHERE status != 'pending'").all() as Row[]).map((r) => this.toArrangement(r));
-    this.catalogCache = buildCatalog(songs, arrangements, this.artists(), this.categories(), `db-${this.catalogVersion}-${songs.length}`);
+    // Only artists with a public song (or from the curated seed) are listed: names typed
+    // on private uploads must not leak into the public catalogue.
+    const seedArtists = new Set(ARTISTS.map((a) => a.id));
+    const used = new Set(songs.flatMap((s) => s.artistIds));
+    const artists = this.artists().filter((a) => seedArtists.has(a.id) || used.has(a.id));
+    this.catalogCache = buildCatalog(songs, arrangements, artists, this.categories(), `db-${this.catalogVersion}-${songs.length}`);
     return this.catalogCache;
   }
 

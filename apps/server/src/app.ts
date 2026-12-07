@@ -126,7 +126,9 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   app.get('/api/songs/:slug', async (req) => store.songDetail((req.params as { slug: string }).slug, req.user));
 
   app.get('/api/artists/:slug', async (req) => {
-    const artist = store.artistBySlug((req.params as { slug: string }).slug);
+    const slug = (req.params as { slug: string }).slug;
+    const artist = store.catalog().artists.find((a) => a.slug === slug);
+    if (!artist) throw new NotFound('Artist not found');
     return { artist, songs: store.catalog().songs.filter((s) => s.artists.some((a) => a.id === artist.id)) };
   });
 
@@ -324,6 +326,5 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     });
   }
 
-  void NotFound;
   return app;
 }
