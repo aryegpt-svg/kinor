@@ -1,0 +1,25 @@
+{
+  "name": "kinor",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Kinor - the Jewish guitar songbook: chords, transposition, capo engine, Make It Easier, play-along.",
+  "workspaces": ["packages/*", "apps/*"],
+  "type": "module",
+  "scripts": {
+    "dev": "npm run dev --workspace @kinor/server & npm run dev --workspace @kinor/web",
+    "dev:web": "npm run dev --workspace @kinor/web",
+    "dev:server": "npm run dev --workspace @kinor/server",
+    "build": "npm run build --workspace @kinor/web && npm run build --workspace @kinor/server",
+    "build:preview": "npm run build:preview --workspace @kinor/web",
+    "start": "npm run start --workspace @kinor/server",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "~5.9.0",
+    "vitest": "^5.1.2",
+    "tsx": "^4.23.0"
+  }
+}
