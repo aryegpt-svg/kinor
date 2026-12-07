@@ -202,6 +202,8 @@ export interface SubmissionPayload {
   language?: Song['language'];
   key?: string;
   capo?: number;
+  /** True when the chords are written as the shapes played with the capo (converted to concert pitch on save). */
+  chordsAreShapes?: boolean;
   bpm?: number;
   time?: string;
   chordpro?: string;

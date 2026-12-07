@@ -1,0 +1,20 @@
+{
+  "name": "@kinor/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/server.js --packages=external --alias:@kinor/theory=../../packages/theory/src/index.ts --alias:@kinor/core=../../packages/core/src/index.ts",
+    "start": "node --disable-warning=ExperimentalWarning dist/server.js"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.0",
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.1.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  }
+}

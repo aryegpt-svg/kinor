@@ -18,24 +18,30 @@ function diatonicTriads(mode: Mode): ('maj' | 'min' | 'dim' | 'aug')[] {
   });
 }
 
-/** Does this chord belong to the key (diatonic, or a very common borrowed chord)? */
-export function chordFitsKey(chord: Chord, key: Key): boolean {
+/**
+ * How well a chord belongs to a key: 1 = diatonic (including the harmonic-minor V and vii°),
+ * 0.5 = a common borrowed chord (♭VII or iv in major), 0 = foreign.
+ */
+export function chordKeyFit(chord: Chord, key: Key): 0 | 0.5 | 1 {
   const scale = MODE_SCALES[key.mode];
   const rel = mod(pc(chord.root) - pc(key.tonic), 12);
   const deg = scale.indexOf(rel);
   const t = triadType(chord);
   if (deg >= 0) {
     const expected = diatonicTriads(key.mode)[deg];
-    if (t === expected || t === 'sus' || t === '5') return true;
+    if (t === expected || t === 'sus' || t === '5') return 1;
   }
-  // Common chromatic chords.
-  if (key.mode === 'minor' && rel === 7 && t === 'maj') return true; // V in minor (harmonic minor)
-  if (key.mode === 'minor' && rel === 11 && t === 'dim') return true; // vii° in harmonic minor
-  if (key.mode === 'major' && rel === 10 && t === 'maj') return true; // bVII
-  if (key.mode === 'major' && rel === 5 && t === 'min') return true; // iv borrowed
-  if (key.mode === 'freygish' && rel === 10 && t === 'min') return true; // bvii (already diatonic)
-  if (key.mode === 'freygish' && rel === 5 && t === 'min') return true;
-  return false;
+  if (key.mode === 'minor' && rel === 7 && t === 'maj') return 1; // V in minor (harmonic minor)
+  if (key.mode === 'minor' && rel === 11 && t === 'dim') return 1; // vii° in harmonic minor
+  if (key.mode === 'freygish' && rel === 5 && t === 'min') return 1;
+  if (key.mode === 'major' && rel === 10 && t === 'maj') return 0.5; // ♭VII
+  if (key.mode === 'major' && rel === 5 && t === 'min') return 0.5; // iv borrowed from minor
+  return 0;
+}
+
+/** Does this chord belong to the key (diatonic, or a very common borrowed chord)? */
+export function chordFitsKey(chord: Chord, key: Key): boolean {
+  return chordKeyFit(chord, key) > 0;
 }
 
 /**
@@ -50,7 +56,10 @@ export function detectKey(chords: Chord[]): Key {
     for (const mode of modes) {
       const key = conventionalKey(t, mode);
       let score = 0;
-      for (const c of chords) score += chordFitsKey(c, key) ? 1 : -0.6;
+      for (const c of chords) {
+        const fit = chordKeyFit(c, key);
+        score += fit === 1 ? 1 : fit === 0.5 ? 0.2 : -0.6;
+      }
       const isTonic = (c: Chord) => {
         if (mod(pc(c.root) - t, 12) !== 0) return false;
         const tt = triadType(c);
@@ -58,7 +67,12 @@ export function detectKey(chords: Chord[]): Key {
         return tt === 'maj' || tt === 'sus' || tt === '5';
       };
       if (isTonic(chords[0])) score += 1.5;
-      if (isTonic(chords[chords.length - 1])) score += 3;
+      if (isTonic(chords[chords.length - 1])) score += 2;
+      // An authentic cadence (V or V7 resolving to the tonic) is strong evidence.
+      for (let i = 1; i < chords.length; i++) {
+        const prev = chords[i - 1];
+        if (isTonic(chords[i]) && mod(pc(prev.root) - t, 12) === 7 && triadType(prev) === 'maj') { score += 0.5; break; }
+      }
       if (mode === 'freygish') score -= 0.8; // prefer major/minor on ties
       // Freygish needs evidence: a minor iv or bvii and the major tonic.
       if (mode === 'freygish') {

@@ -570,3 +570,26 @@ export function transposeSymbol(symbol: string, from: Key, to: Key): string {
   if (!c) return symbol;
   return chordToString(transposeChordInKey(c, { from, to }));
 }
+
+/**
+ * Transpose every [chord] inside ChordPro text by a number of semitones, with
+ * key-aware spelling. Used to turn "shapes played with capo N" into concert pitch.
+ * Returns the new text and the new key.
+ */
+export function transposeChordProText(source: string, semitones: number, key?: Key): { text: string; key: Key } {
+  const symbols: string[] = [];
+  source.replace(/\[([^\]]+)\]/g, (_m, sym: string) => { symbols.push(sym.trim()); return ''; });
+  const from = key ?? detectKey(symbols.map((s) => parseChord(s)).filter((c): c is Chord => !!c));
+  const to = mod(semitones, 12) === 0 ? from : targetKey(from, semitones);
+  if (keysEqual(from, to)) return { text: source, key: from };
+  const text = source.replace(/\[([^\]]+)\]/g, (m, sym: string) => {
+    const c = parseChord(sym.trim());
+    return c ? `[${chordToString(transposeChordInKey(c, { from, to }))}]` : m;
+  });
+  return { text, key: to };
+}
+
+export function keyToSymbol(k: Key): string {
+  const t = noteToString(k.tonic);
+  return k.mode === 'major' ? t : k.mode === 'minor' ? `${t}m` : `${t} ${k.mode}`;
+}
