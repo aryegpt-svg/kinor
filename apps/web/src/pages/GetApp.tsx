@@ -6,6 +6,7 @@ import { Icon } from '../components/icons';
 import { FRAMED } from '../components/Covers';
 import { isIOS, isStandalone, useInstallPrompt } from '../lib/install';
 import { useApp } from '../lib/store';
+import { SITE } from '../lib/env';
 import { useDocumentTitle } from '../lib/router';
 
 export function GetAppPage() {
@@ -14,6 +15,7 @@ export function GetAppPage() {
   const install = useInstallPrompt();
   const [busy, setBusy] = useState(false);
   const server = api.mode === 'server';
+  const hosted = server || SITE;
   const standalone = isStandalone();
 
   return (
@@ -26,7 +28,7 @@ export function GetAppPage() {
           <h2>Install on this device</h2>
           {standalone ? (
             <p className="muted"><Icon name="check" /> You’re using the installed app.</p>
-          ) : !server ? (
+          ) : !hosted ? (
             <p className="muted">Installing needs the Kinor website. This copy {FRAMED ? 'is a preview inside another page' : 'is the one-file version'}, which browsers can’t install. Open Kinor from its web address to install it.</p>
           ) : install ? (
             <>
@@ -47,6 +49,7 @@ export function GetAppPage() {
             </ol>
           )}
           {server && <p className="small muted">The installed app keeps the songs you’ve opened and your library for use offline, and stays signed in to your account.</p>}
+          {SITE && <p className="small muted">The installed app works offline. Your library, songbooks and Academy progress are kept on this device.</p>}
         </div>
       </section>
 
@@ -55,8 +58,8 @@ export function GetAppPage() {
         <div className="stack" style={{ gap: 10 }}>
           <h2>Download the one-file app</h2>
           <p className="muted">One HTML file with all {catalog!.songs.length} songs, the chord tools, the tuner’s reference notes and Guitar Academy. Open it in any browser, even with no internet. Your library and practice are kept in that browser. Album covers and Spotify links need a connection.</p>
-          {server ? (
-            <div className="row"><a className="btn lg" href="/download/kinor.html" download="Kinor.html"><Icon name="download" />Download Kinor.html</a><span className="small muted">About 0.8 MB</span></div>
+          {hosted ? (
+            <div className="row"><a className="btn lg" href={server ? '/download/kinor.html' : 'Kinor.html'} download="Kinor.html"><Icon name="download" />Download Kinor.html</a><span className="small muted">About 0.8 MB</span></div>
           ) : FRAMED ? (
             <Note>This preview can’t start downloads. Ask for the file <b>Kinor.html</b>, or open Kinor from its web address and download it there.</Note>
           ) : (
@@ -65,7 +68,7 @@ export function GetAppPage() {
         </div>
       </section>
 
-      <p className="small muted">The microphone tuner and account sync need the website or the installed app. Phone app stores aren’t available yet.</p>
+      <p className="small muted">{SITE ? 'Accounts, sharing and community requests need the full Kinor server.' : 'The microphone tuner and account sync need the website or the installed app.'} Phone app stores aren’t available yet.</p>
     </div>
   );
 }

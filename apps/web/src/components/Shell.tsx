@@ -5,6 +5,7 @@ import { Icon, Logo } from './icons';
 import { Link, Menu } from './ui';
 import { ACADEMY_ROUTES, navigate, useRoute, type RouteName } from '../lib/router';
 import { useApp } from '../lib/store';
+import { SITE } from '../lib/env';
 
 export function SearchBox({ big, autoFocus, initial = '' }: { big?: boolean; autoFocus?: boolean; initial?: string }) {
   const { index, catalog } = useApp();
@@ -133,7 +134,7 @@ export function Footer() {
   return (
     <footer className="foot">
       <div className="wrap row between">
-        <span>Kinor · chords for Jewish music{api.mode === 'local' ? ' · device-only preview' : ''}</span>
+        <span>Kinor · chords for Jewish music{api.mode === 'local' ? (SITE ? ' · your library stays on this device' : ' · device-only preview') : ''}</span>
         <span className="row">
           <Link to="about">Content & copyright</Link>
           <Link to="community">Request a song</Link>

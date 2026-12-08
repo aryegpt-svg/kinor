@@ -7,6 +7,7 @@ import { Scheduler, audio } from '../lib/audio';
 import { MicTuner, type PitchReading } from '../lib/tuner';
 import { usePrefs } from '../lib/prefs';
 import { useDocumentTitle } from '../lib/router';
+import { MIC_OK } from '../lib/env';
 
 function midiName(m: number, unicode: boolean) {
   return { name: noteToString(noteFromPc(mod(m, 12), 'sharps'), { unicode }), octave: Math.floor(m / 12) - 1 };
@@ -82,9 +83,9 @@ function Tuner() {
         <div className="note-big" aria-live="polite">{shown ? <>{shown.name}<sup>{shown.octave}</sup></> : <span className="faint">–</span>}</div>
         <Gauge cents={cents} />
         <div className="small muted num" style={{ minHeight: 22 }}>
-          {reading && cents !== null ? `${reading.freq.toFixed(1)} Hz · ${Math.abs(cents) <= 5 ? 'In tune' : cents > 0 ? `${Math.round(cents)} cents sharp: loosen` : `${Math.round(-cents)} cents flat: tighten`}` : on ? 'Play one string' : __KINOR_MODE__ === 'local' ? 'Reference notes below' : 'Start the tuner and play a string'}
+          {reading && cents !== null ? `${reading.freq.toFixed(1)} Hz · ${Math.abs(cents) <= 5 ? 'In tune' : cents > 0 ? `${Math.round(cents)} cents sharp: loosen` : `${Math.round(-cents)} cents flat: tighten`}` : on ? 'Play one string' : !MIC_OK ? 'Reference notes below' : 'Start the tuner and play a string'}
         </div>
-        {__KINOR_MODE__ === 'local' ? (
+        {!MIC_OK ? (
           <Note>The microphone tuner works in the full Kinor app. This preview can't use the microphone, so tune by ear with the reference notes below.</Note>
         ) : (
           <button className={'btn lg ' + (on ? '' : 'primary')} onClick={toggle} aria-pressed={on}><Icon name="mic" />{on ? 'Stop tuner' : 'Start tuner'}</button>

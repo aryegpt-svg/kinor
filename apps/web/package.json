@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "build:preview": "vite build --mode preview --outDir dist-preview && node scripts/inline.mjs dist-preview",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build:pages": "vite build --mode pages --outDir dist-pages && node scripts/pages.mjs dist-pages"
   },
   "dependencies": {
     "@kinor/core": "*",

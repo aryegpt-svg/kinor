@@ -14,10 +14,13 @@ export default defineConfig(({ mode }) => ({
       '@kinor/core': r('../../packages/core/src/index.ts'),
     },
   },
+  // mode "pages" builds the static website (GitHub Pages): device-only data like the preview,
+  // but as normal files with the manifest and service worker, so it installs as an app.
   define: {
-    __KINOR_MODE__: JSON.stringify(mode === 'preview' ? 'local' : 'server'),
+    __KINOR_MODE__: JSON.stringify(mode === 'preview' || mode === 'pages' ? 'local' : 'server'),
+    __KINOR_SITE__: JSON.stringify(mode === 'pages'),
   },
-  base: mode === 'preview' ? './' : '/',
+  base: mode === 'preview' || mode === 'pages' ? './' : '/',
   build: {
     target: 'es2022',
     sourcemap: mode !== 'preview',

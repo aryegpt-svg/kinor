@@ -93,7 +93,7 @@ function NoChart({ detail }: { detail: SongDetail }) {
             <button className="btn" onClick={() => (user ? navigate('new', undefined, { type: 'arrangement', song: s.slug }) : canSave('submit arrangements'))}><Icon name="upload" />Submit an arrangement</button>
           </>
         ) : (
-          <Note>Requests and submissions go to the Kinor server's review queue, which this device-only preview doesn't have. You can still add your own private chart for personal use from <Link to="new">Add a song</Link>.</Note>
+          <Note>Requests and submissions go to the Kinor server's review queue, which this device-only version doesn't have. You can still add your own private chart for personal use from <Link to="new">Add a song</Link>.</Note>
         )}
       </div>
       {s.rights.basis && <p className="tiny faint">Rights: {s.rights.basis}</p>}

@@ -14,6 +14,7 @@ createRoot(document.getElementById('root')!).render(
 );
 
 // Offline support (real deployments only; sandboxed previews can't register workers).
-if (__KINOR_MODE__ === 'server' && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => undefined); });
+if ((__KINOR_MODE__ === 'server' || __KINOR_SITE__) && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  // BASE_URL is '/' on the server and './' on the website, which may live under a sub-path such as /kinor/.
+  window.addEventListener('load', () => { navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(() => undefined); });
 }

@@ -1,7 +1,9 @@
 /* Kinor service worker: offline app shell, catalogue and songs you've opened.
  * Personal data (library, account) is never cached. */
-const VERSION = 'kinor-v2';
-const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
+const VERSION = 'kinor-v3';
+// Paths are relative to the worker, so the same file works at / (server) and under a sub-path such as /kinor/ (website).
+const BASE = new URL('./', self.location).pathname;
+const SHELL = ['./', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -34,8 +36,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   if (req.mode === 'navigate') {
-    e.respondWith(networkFirst(req, '/'));
-  } else if (url.pathname.startsWith('/assets/')) {
+    e.respondWith(networkFirst(req, BASE));
+  } else if (url.pathname.startsWith(BASE + 'assets/') || url.pathname.startsWith(BASE + 'icon')) {
     e.respondWith(caches.open(VERSION).then(async (c) => (await c.match(req)) ?? fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; })));
   } else if (url.pathname.startsWith('/api/')) {
     // Songs viewed for a signed-in user may include their private songs; only public data is cached.

@@ -24,8 +24,9 @@ import { MicTuner } from '../lib/tuner';
 import { useAcademy } from '../lib/academy';
 import { usePrefs } from '../lib/prefs';
 import { ACADEMY_ROUTES, navigate, useRoute, type RouteName } from '../lib/router';
+import { MIC_OK } from '../lib/env';
 
-export const MIC_AVAILABLE = __KINOR_MODE__ !== 'local' && typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+export const MIC_AVAILABLE = MIC_OK && typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
 // ── Navigation ───────────────────────────────────────────────────────────────
 
@@ -287,7 +288,7 @@ export function ChordTrainer({ symbol, compact }: { symbol: string; compact?: bo
               <button className="btn sm" aria-pressed={mode === 'self'} onClick={() => setMode(mode === 'self' ? 'none' : 'self')}><Icon name="check" />I’ll listen myself</button>
               {MIC_AVAILABLE
                 ? <button className="btn sm" aria-pressed={mode === 'mic'} onClick={() => setMode(mode === 'mic' ? 'none' : 'mic')}><Icon name="mic" />Listen with the microphone</button>
-                : <span className="tiny faint">Microphone checking is available in the full app (not in this preview).</span>}
+                : <span className="tiny faint">Microphone checking isn’t available here: it needs the Kinor website or installed app, and a browser with microphone access.</span>}
             </div>
             {mode === 'self' && <SelfCheck strings={strings} onDone={(clean) => { change((s) => actions.cleanCheck(s, symbol, strings.length, clean, 'self')); setMode('none'); }} />}
             {mode === 'mic' && <MicCheck strings={strings} onDone={(clean) => { change((s) => actions.cleanCheck(s, symbol, strings.length, clean, 'mic')); setMode('none'); }} />}
@@ -953,7 +954,7 @@ export function StepView({ step, onQuiz, onCheck }: { step: LessonStep; onQuiz?:
     case 'strum':
       return <StrumDrill patternId={step.pattern} chord={step.chord} />;
     case 'tuner':
-      return <Note icon="tune">Open the <Link to="tools">tuner</Link> in a new view, tune all six strings, then come back. {__KINOR_MODE__ === 'local' ? 'In this preview the tuner plays reference notes to match by ear.' : 'It listens through your microphone, or plays reference notes.'}</Note>;
+      return <Note icon="tune">Open the <Link to="tools">tuner</Link> in a new view, tune all six strings, then come back. {!MIC_OK ? 'In this preview the tuner plays reference notes to match by ear.' : 'It listens through your microphone, or plays reference notes.'}</Note>;
     case 'fretboard':
       return <Fretboard show={step.show} />;
     case 'key-family':

@@ -8,3 +8,4 @@ test-results/
 screenshots/
 __pycache__/
 download/
+apps/web/dist-pages/

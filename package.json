@@ -19,7 +19,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",
     "book:data": "node scripts/build-book-data.mjs",
-    "book:check": "node scripts/build-book-data.mjs --check"
+    "book:check": "node scripts/build-book-data.mjs --check",
+    "build:pages": "npm run build:preview --workspace @kinor/web && npm run build:pages --workspace @kinor/web"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

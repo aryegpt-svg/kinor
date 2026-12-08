@@ -36,6 +36,16 @@ This builds the whole app as one self-contained HTML page that runs without the 
 
 The same file is the downloadable app: `npm run build` builds it too, and the server offers it at `/download/kinor.html` (the **Get the app** page links to it). Served from the website, Kinor can also be installed as an app (web app manifest, PNG and maskable icons, service worker).
 
+### Publishing the website (GitHub Pages)
+
+```bash
+npm run build:pages           # → apps/web/dist-pages/
+```
+
+This builds Kinor as a static website that installs as an app on phones and computers (manifest, icons and an offline service worker) and offers `Kinor.html` for download. Like the single-file version it keeps your library, songbooks and Academy progress on the device; accounts, sharing and community requests need the server. It works from any sub-path, such as `https://<user>.github.io/kinor/`.
+
+`.github/workflows/pages.yml` runs the type check and tests, builds the site and publishes it on every push to `main`. Turn it on once in the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
 ### Album covers
 
 76 of the 105 songs show the cover of the album their recording appears on, and the artists show their Spotify photo. The images are linked from Spotify (`i.scdn.co`), never copied into the repository, and each song links back to its recording on Spotify. The matches are listed in `content/spotify/tracks.txt` and `artists.txt`; `python3 scripts/spotify-covers.py` turns them into `packages/core/src/covers-data.ts` through Spotify's public oEmbed endpoint. Songs without a match get a designed cover with the song's name.
