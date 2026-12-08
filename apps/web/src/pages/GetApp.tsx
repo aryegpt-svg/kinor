@@ -37,7 +37,7 @@ export function GetAppPage() {
             </>
           ) : isIOS() ? (
             <ol className="steps">
-              <li>Tap the <b>Share</b> button in Safari’s toolbar.</li>
+              <li>Tap the <b>Share</b> button (Safari’s toolbar, or the address bar in Chrome).</li>
               <li>Choose <b>Add to Home Screen</b>.</li>
               <li>Tap <b>Add</b>. Kinor opens full screen from its icon.</li>
             </ol>

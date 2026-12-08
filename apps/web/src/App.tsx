@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { AppProvider, useApp } from './lib/store';
 import { useRoute } from './lib/router';
 import { Footer, Header, TabBar } from './components/Shell';
+import { InstallBar } from './components/InstallBar';
 import { ErrorNote, Loading, Toasts } from './components/ui';
 import { HomePage } from './pages/Home';
 import { BrowsePage, CategoryPage, ArtistPage } from './pages/Browse';
@@ -75,6 +76,7 @@ export function App() {
     <AppProvider>
       <AcademyProvider>
         <Header />
+        <InstallBar />
         <main id="main"><Routes /></main>
         <Footer />
         <TabBar />

@@ -15,7 +15,12 @@ if (typeof window !== 'undefined') {
 
 export const isStandalone = () =>
   typeof window !== 'undefined' && (window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true);
-export const isIOS = () => typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+const ua = () => (typeof navigator === 'undefined' ? '' : navigator.userAgent);
+/** Any iPhone or iPad browser (iPadOS reports itself as a Mac with touch). Safari, and Chrome or Edge on iOS 16.4+, can add to the Home Screen. */
+export const isIOS = () => /iphone|ipad|ipod/i.test(ua()) || (/macintosh/i.test(ua()) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1);
+export const isAndroid = () => /android/i.test(ua());
+/** Browsers built into other apps (Instagram, Facebook, WhatsApp's link viewer on Android, Google app…) can't install web apps. */
+export const isInAppBrowser = () => /FBAN|FBAV|Instagram|Line\/|GSA\/|; wv\)|WhatsApp|Snapchat|TikTok/i.test(ua());
 
 /** The install prompt, when the browser offers one. */
 export function useInstallPrompt() {
