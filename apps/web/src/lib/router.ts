@@ -9,7 +9,9 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 
 export type RouteName =
   | 'home' | 'browse' | 'category' | 'artist' | 'search' | 'song' | 'play' | 'chords' | 'strumming' | 'tools'
-  | 'library' | 'songbook' | 'shared' | 'new' | 'edit' | 'community' | 'review' | 'account' | 'about' | 'not-found';
+  | 'library' | 'songbook' | 'shared' | 'new' | 'edit' | 'community' | 'review' | 'account' | 'about' | 'not-found'
+  // Guitar Academy
+  | 'academy' | 'lessons' | 'lesson' | 'trainer' | 'transitions' | 'strum-school' | 'practice' | 'learn' | 'theory' | 'progress' | 'assessment';
 
 export interface Route {
   name: RouteName;
@@ -17,8 +19,13 @@ export interface Route {
   query: URLSearchParams;
 }
 
-const WITH_PARAM: RouteName[] = ['category', 'artist', 'song', 'play', 'songbook', 'shared', 'edit'];
-const NO_PARAM: RouteName[] = ['browse', 'search', 'chords', 'strumming', 'tools', 'library', 'new', 'community', 'review', 'account', 'about'];
+// A few Academy routes work with or without a parameter (e.g. /trainer and /trainer/Am).
+const WITH_PARAM: RouteName[] = ['category', 'artist', 'song', 'play', 'songbook', 'shared', 'edit', 'lesson', 'trainer', 'learn', 'theory', 'assessment'];
+const NO_PARAM: RouteName[] = ['browse', 'search', 'chords', 'strumming', 'tools', 'library', 'new', 'community', 'review', 'account', 'about',
+  'academy', 'lessons', 'trainer', 'transitions', 'strum-school', 'practice', 'learn', 'theory', 'progress'];
+
+/** Academy routes, for navigation highlighting. */
+export const ACADEMY_ROUTES: RouteName[] = ['academy', 'lessons', 'lesson', 'trainer', 'transitions', 'strum-school', 'practice', 'learn', 'theory', 'progress', 'assessment'];
 
 export const hashMode = __KINOR_MODE__ === 'local';
 

@@ -334,6 +334,7 @@ export function SongPage({ slug }: { slug: string }) {
           <div className="toolbar no-print">
             <div className="row">
               <Link to="play" param={song.slug} className="btn primary"><Icon name="play" filled />Play along</Link>
+              <Link to="learn" param={song.slug} className="btn gold"><Icon name="cap" />Learn this song</Link>
               <span className="narrow-only">
                 <Segmented label="Make it easier" className="gold" value={a.level} onChange={(level) => update({ level })} options={[{ value: 'beginner', label: 'Beginner' }, { value: 'intermediate', label: 'Interm.' }, { value: 'original', label: 'Original' }]} />
               </span>

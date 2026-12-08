@@ -4,6 +4,8 @@ Guitar chords for Jewish music. The catalogue is the 105 songs of **Kumzitz Book
 
 Kinor lets you change a song's key, find the best capo, make hard chords easier while keeping the harmony, and play along with auto-scroll or hands-free. It also has a chord dictionary, strumming patterns, a tuner, a metronome, personal songbooks and a community review workflow.
 
+**Guitar Academy** is a learning path built on the same chords, songs and accounts. It has five levels of lessons, a chord trainer, a transition trainer with adaptive tempo, a strumming school, timed daily practice with streaks, step-by-step "Learn this song" from any song page, music theory, assessments, a progress dashboard and achievements. A chord counts as mastered only on evidence, never on a single click: clean string-by-string checks on two different days, a one-minute-changes score and your own confidence rating. Microphone checks are offered where available. Where the app cannot verify something technically (finger placement, for example), it asks you to assess yourself and labels the result that way.
+
 > **Content status.** Every chart comes from Kumzitz Book 1 (© Josh Davidovici), converted from the PDF with chords and lyrics as printed, and marked **Unverified**. **Permission to publish the book, and the songs' lyrics and music, has not been confirmed: keep any deployment private until it is.** See [docs/CONTENT_POLICY.md](docs/CONTENT_POLICY.md).
 
 ## Quick start
@@ -84,7 +86,8 @@ npm run book:data             # bundle the files into packages/core/src/book-dat
 ```
 packages/theory   Music theory engine (no UI, no I/O): notes, keys, chords, voicings,
                   transposition, capo ranking, Make It Easier, ChordPro, strumming
-packages/core     Domain types, the songbook catalogue (content/kumzitz-book-1/*.cho), Hebrew-aware search
+packages/core     Domain types, the songbook catalogue (content/kumzitz-book-1/*.cho), Hebrew-aware search,
+                  Guitar Academy content and progress logic (src/academy)
 apps/server       Fastify + SQLite: auth, library, songbooks, submissions, review
 apps/web          React client (server mode and device-only preview mode)
 docs/             Architecture, content policy, roadmap

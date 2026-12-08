@@ -18,6 +18,13 @@ import { CommunityPage } from './pages/Community';
 import { ReviewPage } from './pages/Review';
 import { AccountPage } from './pages/Account';
 import { AboutPage, NotFoundPage } from './pages/About';
+import { AcademyProvider } from './lib/academy';
+import { AcademyHomePage } from './pages/AcademyHome';
+import { AssessmentPage, LessonPage, LessonsPage } from './pages/AcademyLessons';
+import { StrumSchoolPage, TrainerPage, TransitionsPage } from './pages/AcademyTrainers';
+import { PracticePage } from './pages/AcademyPractice';
+import { LearnListPage, LearnSongPage } from './pages/AcademyLearn';
+import { ProgressPage, TheoryPage } from './pages/AcademyProgress';
 
 function Routes() {
   const route = useRoute();
@@ -46,6 +53,17 @@ function Routes() {
     case 'review': return <ReviewPage />;
     case 'account': return <AccountPage />;
     case 'about': return <AboutPage />;
+    case 'academy': return <AcademyHomePage />;
+    case 'lessons': return <LessonsPage />;
+    case 'lesson': return <LessonPage id={p} />;
+    case 'assessment': return <AssessmentPage param={p} />;
+    case 'trainer': return <TrainerPage param={route.param} />;
+    case 'transitions': return <TransitionsPage />;
+    case 'strum-school': return <StrumSchoolPage />;
+    case 'practice': return <PracticePage />;
+    case 'learn': return route.param ? <LearnSongPage slug={p} /> : <LearnListPage />;
+    case 'theory': return <TheoryPage topic={route.param} />;
+    case 'progress': return <ProgressPage />;
     default: return <NotFoundPage />;
   }
 }
@@ -53,11 +71,13 @@ function Routes() {
 export function App() {
   return (
     <AppProvider>
-      <Header />
-      <main id="main"><Routes /></main>
-      <Footer />
-      <TabBar />
-      <Toasts />
+      <AcademyProvider>
+        <Header />
+        <main id="main"><Routes /></main>
+        <Footer />
+        <TabBar />
+        <Toasts />
+      </AcademyProvider>
     </AppProvider>
   );
 }

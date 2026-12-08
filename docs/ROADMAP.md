@@ -19,6 +19,19 @@
 * Single-file device-only preview.
 * Catalogue replaced by Kumzitz Book 1 (105 songs, 117 arrangements), imported from the PDF with chord positions as printed, plus a version switch for songs the book gives in two keys or versions.
 
+## Guitar Academy ✅
+
+* Onboarding (level, goals, daily and weekly minutes, all changeable later) and a five-level path of 54 lessons.
+* Chord trainer, transition trainer with one-minute changes and adaptive tempo, and a strumming school (pop, kumzitz, Shabbos, 3/4, 6/8, fingerpicking).
+* Daily practice sessions of 5 to 30 minutes. History and streaks.
+* "Learn this song" on every song page. Music theory topics, level assessments, a rhythm test, a progress dashboard, a weekly challenge and achievements.
+* Progress is stored per account (`academy_progress`) and on the device for guests.
+* Next:
+  * a review of the lesson texts by a guitar teacher
+  * testing the microphone checks on real devices and calibrating them
+  * teacher or class views
+  * more songs whose permission is confirmed, for the song-based lessons
+
 ## Phase 3: Content and trust (next)
 
 Needs decisions from the project owner (see [CONTENT_POLICY.md](CONTENT_POLICY.md#open-questions-that-need-a-decision)).

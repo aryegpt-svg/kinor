@@ -4,3 +4,4 @@ export * from './catalog.js';
 export * from './seed.js';
 export * from './book.js';
 export { BOOK_FILES } from './book-data.js';
+export * from './academy/index.js';

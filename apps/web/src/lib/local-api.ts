@@ -6,7 +6,7 @@
 import {
   ARRANGEMENTS, ARTISTS, SONGS, type Arrangement, type Artist, type Catalog, type Library, type Report, type Song,
   type SongDetail, type SongSettings, type Songbook, type SongbookKind, type Submission, type SubmissionPayload,
-  type SubmissionStatus, type SubmissionType, type User, rankArrangements, seedCatalog, summarize,
+  type SubmissionStatus, type SubmissionType, type User, rankArrangements, seedCatalog, summarize, type AcademyState, normalizeAcademy,
 } from '@kinor/core';
 import { arrange, chordSequence, keyToSymbol, parseChordPro, parseKey, toChordPro, transposeChordProText } from '@kinor/theory';
 import { ApiError, NeedsServer, type Api, type LibraryState } from './api';
@@ -22,6 +22,7 @@ interface DeviceState {
   chordPreferences: Record<string, string>;
   songs: Song[];
   arrangements: Arrangement[];
+  academy?: unknown;
 }
 
 const fresh = (): DeviceState => ({
@@ -116,6 +117,13 @@ export class LocalApi implements Api {
   async updateMe(patch: { displayName?: string; skillLevel?: User['skillLevel'] }) {
     mutate((s) => { s.profile = { ...s.profile, ...Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)) }; });
     return this.user();
+  }
+
+  async academy(): Promise<AcademyState> { return normalizeAcademy(load().academy); }
+  async saveAcademy(state: AcademyState): Promise<AcademyState> {
+    const clean = normalizeAcademy(state);
+    mutate((s) => { s.academy = clean; });
+    return clean;
   }
 
   async library(): Promise<LibraryState> {

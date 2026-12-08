@@ -194,6 +194,13 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   });
 
   // ── Personal library ───────────────────────────────────────────────────────
+  // ── Guitar Academy progress ────────────────────────────────────────────────
+  app.get('/api/academy', async (req) => ({ academy: store.academy(requireUser(req).id) }));
+  app.put('/api/academy', { bodyLimit: 1024 * 1024 }, async (req) => {
+    const body = z.object({ academy: z.record(z.string(), z.unknown()) }).parse(req.body);
+    return { academy: store.saveAcademy(requireUser(req).id, body.academy) };
+  });
+
   app.get('/api/library', async (req) => {
     const u = requireUser(req);
     return { library: store.library(u.id), mySongs: store.privateCatalog(u.id) };

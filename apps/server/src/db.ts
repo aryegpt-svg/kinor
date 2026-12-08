@@ -243,6 +243,14 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX reports_status ON reports(status);
   `,
+  // 2: Guitar Academy progress, one JSON document per user.
+  `
+  CREATE TABLE academy_progress (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    state TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  `,
 ];
 
 export function openDb(path = ':memory:'): DB {

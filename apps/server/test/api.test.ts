@@ -154,6 +154,33 @@ describe('personal library', () => {
   });
 });
 
+describe('guitar academy', () => {
+  it('stores progress per user, sanitised, and only for that user', async () => {
+    expect((await api().get('/api/academy')).statusCode).toBe(401);
+    const a = await register('learner@example.com');
+    const empty = (await api(a.cookie).get('/api/academy')).json().academy;
+    expect(empty.profile).toBeNull();
+    const state = {
+      ...empty,
+      profile: { level: 'beginner', goals: ['kumzitz', 'not-a-goal'], weeklyGoalMinutes: 90, dailyMinutes: 15, onboardedAt: '2026-03-01T10:00:00.000Z' },
+      chords: { Em: { startedAt: '2026-03-01T10:00:00.000Z', lastAt: '2026-03-01T10:00:00.000Z', practiceSeconds: 90, drills: 1, checks: [], bestChanges: 31, confidence: 9 } },
+      log: [{ at: '2026-03-01T10:00:00.000Z', day: '2026-03-01', kind: 'chord', seconds: 90 }],
+    };
+    const saved = (await api(a.cookie).put('/api/academy', { academy: state })).json().academy;
+    expect(saved.profile.goals).toEqual(['kumzitz']);
+    expect(saved.chords.Em.confidence).toBe(5);
+    expect((await api(a.cookie).get('/api/academy')).json().academy.chords.Em.bestChanges).toBe(31);
+    const b = await register('other@example.com');
+    expect((await api(b.cookie).get('/api/academy')).json().academy.chords).toEqual({});
+    expect((await api(a.cookie).put('/api/academy', { academy: 'nope' })).statusCode).toBe(400);
+  });
+  it('lists the chord shapes a learner plays for each song', async () => {
+    const cat = (await api().get('/api/catalog')).json();
+    const nachamu = cat.songs.find((x: { slug: string }) => x.slug === 'nachamu--shlomo-carlebach');
+    expect(nachamu.shapes).toEqual(expect.arrayContaining(['Em', 'D']));
+  });
+});
+
 describe('community workflow', () => {
   it('new song: pending → approved, visible with community status', async () => {
     const user = await register('sub@example.com', 'Shmuel');

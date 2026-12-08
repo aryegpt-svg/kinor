@@ -18,6 +18,7 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
   const page = await ctx.newPage();
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`[console] ${m.text()}`); });
   page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`));
+  if (process.env.DEBUG_AUTH) page.on('request', (r) => { if (r.url().includes('/api/auth/register')) console.log('register body', r.postData()); });
   const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` });
 
   // Home
@@ -138,6 +139,25 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
   await page.getByRole('button', { name: /^Stop$/ }).click();
   await shot('10-tools');
 
+  // Guitar Academy as a guest: onboard and start a chord (kept on this device)
+  await page.goto(BASE + '/academy');
+  await page.getByRole('button', { name: /Complete beginner/ }).click();
+  await page.getByRole('button', { name: 'Build my path' }).click();
+  await page.waitForSelector('text=Level & goals');
+  check(await page.locator('.path').count() >= 1 || (await page.textContent('main')).includes('Level 1'), 'academy: onboarding builds a path');
+  await page.goto(BASE + '/trainer/Em');
+  await page.getByRole('button', { name: 'Start learning Em' }).click();
+  await page.waitForSelector('text=Start drill');
+  check(true, 'academy: guest can start learning a chord');
+  await page.waitForTimeout(1000); // debounced save
+  await shot('09-academy');
+
+  // Song page offers "Learn this song"
+  await page.goto(BASE + '/song/nachamu--shlomo-carlebach');
+  await page.getByRole('link', { name: 'Learn this song' }).click();
+  await page.waitForURL(/\/learn\/nachamu--shlomo-carlebach/);
+  await page.waitForSelector('text=The chords').then(() => check(true, 'academy: Learn this song opens the song learner'), () => check(false, 'academy: Learn this song opens the song learner'));
+
   // Account: register
   await page.goto(BASE + '/account');
   await page.getByRole('button', { name: 'Create account' }).first().click();
@@ -147,6 +167,15 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
   await page.locator('form button.btn.primary').click();
   await page.waitForSelector('text=Hello, Dovid');
   check(true, 'registration signs in');
+  await page.waitForSelector('text=added to your account', { timeout: 5000 }).then(() => check(true, 'academy: guest practice merged into the new account'), () => check(false, 'academy: guest practice merged into the new account'));
+  await page.waitForTimeout(1200);
+  const acad = await page.evaluate(() => fetch('/api/academy', { credentials: 'include' }).then((r) => r.json()));
+  const st = acad.academy || acad;
+  check(st.profile && st.profile.level === 'complete-beginner' && st.chords && st.chords.Em, 'academy: profile and chord progress saved to the account');
+  await page.reload();
+  await page.goto(BASE + '/progress');
+  await page.waitForSelector('text=Em');
+  check(!(await page.textContent('main')).includes('Build my path'), 'academy: progress survives reload from the account');
 
   // Favourite + songbook from template
   await page.goto(BASE + '/song/neshoma', { waitUntil: 'networkidle' });

@@ -5,8 +5,9 @@
  */
 import type {
   Arrangement, ArrangementStatus, Catalog, Library, Report, Song, SongDetail, SongSettings, SongSummary, Songbook, SongbookKind,
-  Submission, SubmissionPayload, SubmissionStatus, SubmissionType, User, Artist,
+  Submission, SubmissionPayload, SubmissionStatus, SubmissionType, User, Artist, AcademyState,
 } from '@kinor/core';
+import { normalizeAcademy } from '@kinor/core';
 
 export class ApiError extends Error {
   constructor(message: string, public status: number, public code?: string) {
@@ -39,6 +40,9 @@ export interface Api {
   updateMe(patch: { displayName?: string; skillLevel?: User['skillLevel'] }): Promise<User>;
 
   library(): Promise<LibraryState>;
+  /** Guitar Academy progress for the signed-in person. */
+  academy(): Promise<AcademyState>;
+  saveAcademy(state: AcademyState): Promise<AcademyState>;
   setFavourite(songId: string, on: boolean): Promise<void>;
   recordPlay(songId: string, arrangementId?: string): Promise<void>;
   saveSettings(songId: string, settings: SongSettings): Promise<void>;
@@ -104,6 +108,8 @@ export class HttpApi implements Api {
   async updateMe(patch: { displayName?: string; skillLevel?: User['skillLevel'] }) { return (await this.req<{ user: User }>('PATCH', '/api/me', patch)).user; }
 
   library() { return this.req<LibraryState>('GET', '/api/library'); }
+  async academy() { return normalizeAcademy((await this.req<{ academy: unknown }>('GET', '/api/academy')).academy); }
+  async saveAcademy(state: AcademyState) { return normalizeAcademy((await this.req<{ academy: unknown }>('PUT', '/api/academy', { academy: state })).academy); }
   async setFavourite(songId: string, on: boolean) { await this.req(on ? 'PUT' : 'DELETE', `/api/favourites/${encodeURIComponent(songId)}`); }
   async recordPlay(songId: string, arrangementId?: string) { await this.req('POST', '/api/recent', { songId, arrangementId }); }
   async saveSettings(songId: string, settings: SongSettings) { await this.req('PUT', `/api/settings/${encodeURIComponent(songId)}`, settings); }

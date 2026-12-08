@@ -36,6 +36,12 @@ The whole catalogue is **Kumzitz Book 1** by Josh Davidovici (every page carries
 
 All sound in Kinor is synthesised in the browser: chord strums, arpeggios, metronome clicks and tuning notes. Kinor does not stream or host commercial recordings. Links to official recordings will be added only through licensed partners or the rights holders' own players.
 
+## Guitar Academy
+
+* Lesson texts, chord fingerings, drills, strumming patterns and theory topics were written for Kinor. Every fingering is checked against the theory engine (each shape must contain the chord's notes).
+* Song-based lessons use only the catalogue's own arrangements. They show the same Unverified status, and lyrics appear only where the catalogue shows them. The suggested strumming pattern is labelled as a suggestion, not as how the song was recorded.
+* Progress is never claimed beyond what was measured. Self-assessed results are labelled as such. The app does not claim to judge finger placement from audio.
+
 ## Sources Kinor does not use
 
 Kinor does not scrape chord sites or lyric databases. The one bulk import, Kumzitz Book 1, was done at the project owner's request from a copy they supplied. Any further bulk import needs written permission from the rights holder first.

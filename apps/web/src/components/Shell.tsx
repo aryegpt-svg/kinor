@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import { suggest, type Suggestion } from '@kinor/core';
 import { Icon, Logo } from './icons';
 import { Link, Menu } from './ui';
-import { navigate, useRoute, type RouteName } from '../lib/router';
+import { ACADEMY_ROUTES, navigate, useRoute, type RouteName } from '../lib/router';
 import { useApp } from '../lib/store';
 
 export function SearchBox({ big, autoFocus, initial = '' }: { big?: boolean; autoFocus?: boolean; initial?: string }) {
@@ -74,6 +74,7 @@ export function SearchBox({ big, autoFocus, initial = '' }: { big?: boolean; aut
 
 const NAV: { to: RouteName; label: string; opt?: boolean }[] = [
   { to: 'browse', label: 'Browse' },
+  { to: 'academy', label: 'Academy' },
   { to: 'chords', label: 'Chords' },
   { to: 'strumming', label: 'Strumming', opt: true },
   { to: 'tools', label: 'Tuner', opt: true },
@@ -84,7 +85,7 @@ const NAV: { to: RouteName; label: string; opt?: boolean }[] = [
 export function Header() {
   const route = useRoute();
   const { user, api } = useApp();
-  const active = (to: RouteName) => route.name === to || (to === 'browse' && (route.name === 'category' || route.name === 'artist')) || (to === 'library' && route.name === 'songbook');
+  const active = (to: RouteName) => route.name === to || (to === 'browse' && (route.name === 'category' || route.name === 'artist')) || (to === 'library' && route.name === 'songbook') || (to === 'academy' && ACADEMY_ROUTES.includes(route.name));
   return (
     <header className="top">
       <div className="wrap">
@@ -94,6 +95,8 @@ export function Header() {
           {NAV.map((n) => <Link key={n.to} to={n.to} className={n.opt ? 'opt' : undefined} aria-current={active(n.to) ? 'page' : undefined}>{n.label}</Link>)}
           <div className="nav-more">
             <Menu label="More" items={[
+              { label: 'Daily practice', icon: 'clock', onClick: () => navigate('practice') },
+              { label: 'Chord trainer', icon: 'grid', onClick: () => navigate('trainer') },
               { label: 'Strumming patterns', icon: 'hand', onClick: () => navigate('strumming') },
               { label: 'Tuner & metronome', icon: 'tune', onClick: () => navigate('tools') },
               { label: 'Community', icon: 'users', onClick: () => navigate('community') },
@@ -117,8 +120,8 @@ export function TabBar() {
     <nav className="tabbar" aria-label="Main">
       {tab('home', 'Home', 'home', ['home'])}
       {tab('browse', 'Browse', 'list', ['browse', 'category', 'artist', 'search'])}
+      {tab('academy', 'Academy', 'cap', [...ACADEMY_ROUTES, 'tools', 'chords', 'strumming'])}
       {tab('library', 'Library', 'book', ['library', 'songbook', 'new', 'edit'])}
-      {tab('tools', 'Tools', 'tune', ['tools', 'chords', 'strumming'])}
       {tab('account', 'More', 'dots', ['account', 'community', 'review', 'about'])}
     </nav>
   );
@@ -134,6 +137,7 @@ export function Footer() {
           <Link to="about">Content & copyright</Link>
           <Link to="community">Request a song</Link>
           <Link to="chords">Chord dictionary</Link>
+          <Link to="academy">Guitar Academy</Link>
         </span>
       </div>
     </footer>

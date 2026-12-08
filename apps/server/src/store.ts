@@ -6,7 +6,7 @@ import {
   ARRANGEMENTS, ARTISTS, CATEGORIES, SONGS, type Arrangement, type ArrangementStatus, type Artist, type Catalog,
   type Category, type Library, type Report, type Song, type SongDetail, type Songbook, type SongbookItem,
   type SongSettings, type Submission, type SubmissionPayload, type SubmissionType, type User, buildCatalog,
-  normalize, rankArrangements, slugify, summarize, uid,
+  normalize, rankArrangements, slugify, summarize, uid, type AcademyState, normalizeAcademy,
 } from '@kinor/core';
 import { arrange, chordToString, parseChord, parseChordPro, parseKey, chordSequence, stripLyrics, serializeChordPro, toChordPro, transposeChordProText, keyToSymbol } from '@kinor/theory';
 import { type DB, json, now, tx } from './db.js';
@@ -309,6 +309,19 @@ export class Store {
     this.assertSongExists(songId);
     this.db.prepare(`INSERT INTO recent_plays (user_id, song_id, arrangement_id, played_at) VALUES (?,?,?,?)
       ON CONFLICT(user_id, song_id) DO UPDATE SET played_at = excluded.played_at, arrangement_id = excluded.arrangement_id`).run(userId, songId, arrangementId ?? null, now());
+  }
+
+  academy(userId: string): AcademyState {
+    const row = this.db.prepare('SELECT state FROM academy_progress WHERE user_id = ?').get(userId) as Row | undefined;
+    return normalizeAcademy(row ? json(s(row.state), {}) : {});
+  }
+
+  saveAcademy(userId: string, raw: unknown): AcademyState {
+    const state = normalizeAcademy(raw);
+    state.updatedAt = new Date().toISOString();
+    this.db.prepare(`INSERT INTO academy_progress (user_id, state, updated_at) VALUES (?,?,?)
+      ON CONFLICT(user_id) DO UPDATE SET state = excluded.state, updated_at = excluded.updated_at`).run(userId, JSON.stringify(state), state.updatedAt);
+    return state;
   }
 
   saveSettings(userId: string, songId: string, settings: SongSettings) {

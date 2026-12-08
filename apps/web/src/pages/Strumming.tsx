@@ -9,6 +9,7 @@ import { useDocumentTitle } from '../lib/router';
 const TAGS: { id: StrumPattern['tags'][number] | 'all'; label: string }[] = [
   { id: 'all', label: 'All' }, { id: 'beginner', label: 'Beginner' }, { id: 'kumzitz', label: 'Kumzitz' }, { id: 'ballad', label: 'Ballad' },
   { id: 'simcha', label: 'Simcha' }, { id: 'waltz', label: 'Waltz / 3/4' }, { id: 'fingerpicking', label: 'Fingerpicking' }, { id: 'folk', label: 'Folk' },
+  { id: 'shabbos', label: 'Shabbos' }, { id: 'pop', label: 'Pop' },
 ];
 const CHORDS = ['G', 'C', 'D', 'Am', 'Em', 'E', 'A', 'Dm'];
 

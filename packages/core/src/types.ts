@@ -114,6 +114,9 @@ export interface SongSummary {
   status?: ArrangementStatus;
   difficulty?: 'Beginner' | 'Intermediate' | 'Advanced';
   chords?: string[];
+  /** Chord shapes as fingered with the main arrangement's capo (what a learner actually plays). */
+  shapes?: string[];
+  capo?: number;
   /** First line of lyrics (only when authorised), for search and previews. */
   firstLine?: string;
   /** Searchable lyric text (authorised only), lowercased and normalised. */

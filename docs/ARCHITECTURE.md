@@ -70,11 +70,25 @@ Simplification happens in shape space, because that is where difficulty lives. E
 * `book.ts`: turns the files into 4 categories, 48 artists, 105 songs and 117 arrangements (all **Unverified**). It chooses each capo from the book's Capo and Key lines and moves the printed shapes up to concert pitch; `seed.ts` exports the result.
 * `search.ts`: an in-memory index used by both the server and the client. It strips niqqud and normalises Hebrew final letters. It matches transliteration variants by reducing Latin and Hebrew spellings to the same consonant skeleton (Shabbos/Shabbat, ch/kh/h, tz/ts, doubled letters, Ashkenazi tav), tolerates typos with trigrams, and searches progressions ("Am Dm E7" matches songs containing that progression in any key, through Roman-numeral fingerprints).
 
+* `academy/`: Guitar Academy. Its content is the curriculum (5 levels, 54 lessons), 27 teaching chords with validated fingerings, 17 transition drills, 12 theory topics and level quizzes. Its logic is pure and unit-tested:
+  * one versioned `AcademyState` per user, cleaned by `normalizeAcademy` and combined by `mergeAcademy`
+  * chord status from evidence
+  * adaptive transition tempo
+  * tap-timing scoring
+  * level requirements built from recorded results
+  * recommendations
+  * daily session plans
+  * streaks and weekly totals
+  * achievements
+  * song learning plans built from the catalogue's shapes
+
+  Every result records how it was measured: `self` (self-assessment), `tap` or `mic`.
+
 ## 3. Server (`apps/server`)
 
 Fastify 5, `node:sqlite` and zod. A single process serves both `/api/*` and the built web app.
 
-**Schema** (`db.ts`, versioned migrations): users, sessions, categories, artists, albums, songs, song_artists, song_categories, arrangements, arrangement_sections, arrangement_revisions, capo_recommendations, chords, chord_fingerings, favourites, songbooks, songbook_items, recent_plays, user_song_settings, user_chord_preferences, submissions, submission_votes, ratings, reports, schema_version.
+**Schema** (`db.ts`, versioned migrations): users, sessions, categories, artists, albums, songs, song_artists, song_categories, arrangements, arrangement_sections, arrangement_revisions, capo_recommendations, chords, chord_fingerings, favourites, songbooks, songbook_items, recent_plays, user_song_settings, user_chord_preferences, submissions, submission_votes, ratings, reports, academy_progress (one JSON document per user, normalised on write), schema_version.
 
 **API**
 
@@ -86,6 +100,7 @@ Fastify 5, `node:sqlite` and zod. A single process serves both `/api/*` and the 
 | Songbooks | `POST /api/songbooks`, `PATCH/DELETE /api/songbooks/:id`, items, `POST /api/songbooks/:id/share` |
 | Personal songs | `POST /api/my-songs`, `PATCH/DELETE /api/my-songs/:songId` |
 | Community | `POST /api/submissions`, `GET /api/submissions/mine`, `GET /api/requests`, ratings, reports |
+| Academy | `GET /api/academy`, `PUT /api/academy` (signed in; guests keep progress on the device, and it is merged into the account at sign-in) |
 | Review | `GET /api/admin/submissions`, approve, reject, `PATCH /api/admin/arrangements/:id`, reports, resolve, stats |
 
 **Security**
@@ -105,14 +120,15 @@ React 19 with no UI framework. The CSS design system is in `src/styles.css` (war
 * **Audio** (`lib/audio.ts`) uses Karplus-Strong string synthesis for chords, arpeggios, strums and reference tones, plus a look-ahead scheduler for the metronome and strumming playback. It uses no recordings at all.
 * **Tuner** (`lib/tuner.ts`) runs YIN pitch detection on microphone input and supports 8 tunings.
 * **Play-along** has three modes: manual, auto-scroll and hands-free. Auto-scroll timing is estimated from chord count × beats × tempo, then adjusted by a per-song speed. The page also supports a count-in, a screen wake lock, keyboard and Bluetooth page-turner pedals, tap zones and Web Speech voice commands where the browser supports them.
+* **Guitar Academy** has these pages: `pages/Academy*.tsx`, `components/AcademyKit.tsx` and `components/AcademyCharts.tsx`. `lib/academy.tsx` loads progress for the signed-in user, or from the device for a guest. It merges guest progress at sign-in, saves after a short pause and awards achievements. The microphone pitch check reuses the tuner's YIN detector string by string; the strum-timing test can listen for strum onsets. Both are offered only where a microphone is available. Mic results are labelled as approximate, and self-assessment is always available as an alternative.
 * **Offline** (server mode): a service worker caches the app shell, catalogue and opened songs. The "Save for offline" action in the library prefetches every song in your library. Account and library API responses are never cached.
 
 ## 5. Tests
 
 * `packages/theory/test`: 77 tests. They cover spelling, transposition in every key, chord parsing, voicing validity (each shape contains the chord's notes), capo/shape/sounding consistency, simplification that keeps function, key detection and ChordPro parsing.
-* `packages/core/test`: 16 tests for the songbook catalogue (every chart shows exactly the printed chords at its capo, keys and capos read from the book, book-data.ts in sync) and search (transliteration, typos, progressions).
-* `apps/server/test`: 17 API tests for auth, CSRF, ownership, privacy, sharing, the full submission → review → publish workflow, ratings, reports and takedown.
-* `tests/e2e`: Playwright walkthroughs of the server build and the preview build at desktop, tablet and phone widths. They cover search, song tools, play-along, library, sharing, private songs, the submission → approval flow, layout overflow and console errors. They run by hand for now, not in CI.
+* `packages/core/test`: 32 tests, including 16 for Guitar Academy (fingering validity, mastery rules, adaptive tempo, rhythm scoring, session plans, streaks, merging), for the songbook catalogue (every chart shows exactly the printed chords at its capo, keys and capos read from the book, book-data.ts in sync) and search (transliteration, typos, progressions).
+* `apps/server/test`: 19 API tests for auth, CSRF, ownership, privacy, sharing, the full submission → review → publish workflow, ratings, reports, takedown and Academy progress (sign-in required, cleaned on save, kept separate per user).
+* `tests/e2e`: Playwright walkthroughs of the server build and the preview build at desktop, tablet and phone widths. They cover search, song tools, play-along, library, sharing, private songs, the submission → approval flow, Guitar Academy (onboarding, chord trainer, "Learn this song", guest progress merged into a new account and kept after reload), layout overflow and console errors. They run by hand for now, not in CI.
 
 ## 6. Scaling plan
 

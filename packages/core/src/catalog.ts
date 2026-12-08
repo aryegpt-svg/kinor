@@ -3,7 +3,7 @@
  * main arrangement, and derive searchable data with the theory engine.
  */
 import {
-  arrange, chordSequence, dedupeConsecutive, distinctChords, parseChordPro, parseKey, sheetHasLyrics,
+  arrange, chordSequence, chordToString, dedupeConsecutive, distinctChords, parseChordPro, parseKey, sheetHasLyrics,
 } from '@kinor/theory';
 import type { Arrangement, ArrangementStatus, Artist, Catalog, Category, Song, SongSummary } from './types.js';
 import { normalize } from './search.js';
@@ -25,6 +25,8 @@ export function rankArrangements(list: Arrangement[]): Arrangement[] {
 
 export interface ArrangementFacts {
   chords: string[];
+  /** Chord shapes as fingered with the author's capo, in order of first appearance. */
+  shapes: string[];
   progression: string[];
   difficulty: SongSummary['difficulty'];
   firstLine?: string;
@@ -41,8 +43,13 @@ export function arrangementFacts(a: Arrangement): ArrangementFacts {
   const seq = chordSequence(sheet);
   const key = parseKey(a.key) ?? undefined;
   let difficulty: SongSummary['difficulty'];
+  let shapes: string[] = [];
   try {
-    difficulty = seq.length ? arrange(seq, key, { level: 'original', authorCapo: a.capo }).stats.original.rating : undefined;
+    if (seq.length) {
+      const r = arrange(seq, key, { level: 'original', authorCapo: a.capo });
+      difficulty = r.stats.original.rating;
+      shapes = [...new Set(r.order.map((src) => r.chords.get(src)).filter((d) => !!d).map((d) => chordToString(d!.shape)))];
+    }
   } catch {
     difficulty = undefined;
   }
@@ -55,6 +62,7 @@ export function arrangementFacts(a: Arrangement): ArrangementFacts {
   }
   const facts = {
     chords: distinctChords(sheet),
+    shapes,
     progression: dedupeConsecutive(seq, (x, y) => x === y).slice(0, 400),
     difficulty,
     firstLine,
@@ -86,6 +94,8 @@ export function summarize(song: Song, arrangements: Arrangement[], artists: Arti
     status: main?.status,
     difficulty: facts?.difficulty,
     chords: facts?.chords,
+    shapes: facts?.shapes,
+    capo: main?.capo,
     firstLine: facts?.firstLine,
     lyricIndex: facts?.lyricIndex,
     progression: facts?.progression,

@@ -20,7 +20,7 @@ export interface StrumPattern {
   /** Slots per beat (for 6/8, a beat is one eighth note). */
   subdivision: number;
   tokens: string[];
-  tags: ('beginner' | 'kumzitz' | 'ballad' | 'simcha' | 'waltz' | 'fingerpicking' | 'upbeat' | 'folk')[];
+  tags: ('beginner' | 'kumzitz' | 'ballad' | 'simcha' | 'waltz' | 'fingerpicking' | 'upbeat' | 'folk' | 'shabbos' | 'pop')[];
   bpm: [number, number];
 }
 
@@ -32,6 +32,8 @@ export const STRUM_PATTERNS: StrumPattern[] = [
   { id: 'folk', name: 'Folk pattern', description: 'D – DU – UDU. The most useful strum there is; fits most 4/4 songs.', time: '4/4', subdivision: 2, tokens: t('D> - D U - U D U'), tags: ['folk', 'beginner'], bpm: [70, 130] },
   { id: 'kumzitz', name: 'Kumzitz sway', description: 'Slow and warm: a full strum on 1, then soft strokes that let the singing breathe.', time: '4/4', subdivision: 2, tokens: t('D> - - u - u D u'), tags: ['kumzitz', 'ballad'], bpm: [56, 80] },
   { id: 'ballad', name: 'Ballad', description: 'Two full strums with gentle ups between. Good for slow, emotional songs.', time: '4/4', subdivision: 2, tokens: t('D> - D u - u D u'), tags: ['ballad', 'kumzitz'], bpm: [60, 90] },
+  { id: 'pop', name: 'Pop backbeat', description: 'The folk strum with a muted chuck on beat 3: the push of many modern songs.', time: '4/4', subdivision: 2, tokens: t('D> - D U x U D U'), tags: ['pop', 'upbeat'], bpm: [80, 130] },
+  { id: 'shabbos', name: 'Shabbos table', description: 'Unhurried and gentle: a full strum on 1, a soft strum on 3, light ups between. For zemiros sung around the table.', time: '4/4', subdivision: 2, tokens: t('D> - - u d - - u'), tags: ['shabbos', 'ballad', 'kumzitz'], bpm: [56, 84] },
   { id: 'simcha-boom-chick', name: 'Simcha boom-chick', description: 'Bass note on 1 and 3, short strum on 2 and 4: the classic hora / freilach drive.', time: '4/4', subdivision: 1, tokens: t('B> D b D'), tags: ['simcha', 'upbeat'], bpm: [110, 170] },
   { id: 'freilach', name: 'Freilach drive', description: 'Bass, strum-up, alternate bass, strum-up. Energetic and dance-like.', time: '4/4', subdivision: 2, tokens: t('B> - D U b - D U'), tags: ['simcha', 'upbeat'], bpm: [120, 180] },
   { id: 'chuck', name: 'Upbeat with chuck', description: 'A muted “chuck” on beats 2 and 4 gives a snare-like backbeat.', time: '4/4', subdivision: 2, tokens: t('D> - x U - U x U'), tags: ['upbeat', 'simcha'], bpm: [90, 140] },
