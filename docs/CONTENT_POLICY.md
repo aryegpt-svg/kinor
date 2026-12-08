@@ -17,7 +17,7 @@ A chart is never marked Verified automatically. Approving a submission makes it 
 
 ## What ships with the app
 
-The whole catalogue is **Kumzitz Book 1** by Josh Davidovici (every page carries "Josh Davidovici copyright ©"), supplied by the project owner, who asked for the app to be built from this book only.
+The whole catalogue is **Kumzitz Book 1** by Josh Davidovici (every page carries "Josh Davidovici copyright ©"), supplied by the project owner, who asked for the app to be built from this book only. **Josh Davidovici has given permission to publish the book in Kinor** (reported by the project owner, 8 December 2026).
 
 * **105 songs, 117 arrangements.** The book has 106 song pages; Maskil Li'asaf is printed twice (pages 90 and 92) and kept once. Where the book gives a second key or a second version (Higher key, Lower key, Version 2, Variation, Simplified version), it becomes a second arrangement of the same song.
 * **Exactly as printed.** Titles, credited artists, lyrics, chord symbols, chord positions, labels ("2nd time", "Into the high part") and the author's notes come from the book. The importer places each chord over the letter it is printed above, using positions in the PDF. Hand corrections are listed one by one in `scripts/book_fixes.py`, each checked against the printed page. A test turns every chart back into the printed shapes and compares them with the book's chords.
@@ -27,7 +27,7 @@ The whole catalogue is **Kumzitz Book 1** by Josh Davidovici (every page carries
 
 ## Lyrics
 
-* The songbook's lyrics are shown as printed. Their rights status is recorded as **unknown** and every song page says so: the book is © Josh Davidovici, and the words and melodies belong to their writers and publishers. See open question 1.
+* The songbook's lyrics are shown as printed, with Josh Davidovici's permission for the book. Each song's own rights status (words and melody) stays recorded as **unknown**: those belong to the songs' writers and publishers, and the book's permission does not settle them. See open question 1.
 * For anything users add, lyrics are shown only when the sender confirmed they have the right to share them (the confirmation and its stated basis are stored with the submission).
 * If the sender does not confirm rights, the server strips the lyrics and keeps only chords and section labels.
 * Personal songs a user enters for themselves stay private to that user and are never published.
@@ -44,7 +44,7 @@ All sound in Kinor is synthesised in the browser: chord strums, arpeggios, metro
 
 ## Sources Kinor does not use
 
-Kinor does not scrape chord sites or lyric databases. The one bulk import, Kumzitz Book 1, was done at the project owner's request from a copy they supplied. Any further bulk import needs written permission from the rights holder first.
+Kinor does not scrape chord sites or lyric databases. The one bulk import, Kumzitz Book 1, was done at the project owner's request from a copy they supplied, with Josh Davidovici's permission. Any further bulk import needs written permission from the rights holder first.
 
 ## Reports and takedowns
 
@@ -54,7 +54,10 @@ Kinor does not scrape chord sites or lyric databases. The one bulk import, Kumzi
 
 ## Open questions that need a decision
 
-1. **Permission for Kumzitz Book 1.** Before the catalogue is shown to anyone outside the project, get written permission from Josh Davidovici to publish the book's arrangements in Kinor. Lyrics and chord charts of most of these songs also need the agreement of their writers or music publishers (or a licensing aggregator). Until both are in place, keep the deployment private. If permission is refused, set `lyricsAuthorised` to false for the book's arrangements (the app then shows chords only) or remove the book.
+1. **Songwriters' and publishers' rights.** Josh Davidovici has given permission for the book (8 December 2026).
+   * Keep a copy of that permission, written if possible, with the project records.
+   * The words and melodies of most songs still belong to their writers or music publishers. Before a large public launch, decide whether to seek their agreement, or a licence through an aggregator.
+   * Until then, rights holders can report a song with "Copyright concern" and a reviewer can take it down at once.
 2. **Musical verification.** A guitarist should check the 117 arrangements, starting with the songs whose capo came from a range (see the "printed:" note on each song), before any is marked Verified.
 3. **Book inconsistencies to confirm.** Nishmas prints "Key: Gm" over chords in Am with no capo; Bisheim Hashem (Benny Friedman) prints "Key: Em" over chords in C with "Capo: 2+" (Kinor uses capo 2 for both versions); Yedid Nefesh and Shiru Lamelech print the key of their second version on the first. Kinor shows the chords as printed in each case.
 4. **Reviewer appointments.** Decide who may be a reviewer and who may mark charts Verified.

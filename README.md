@@ -6,7 +6,7 @@ Kinor lets you change a song's key, find the best capo, make hard chords easier 
 
 **Guitar Academy** is a learning path built on the same chords, songs and accounts. It has five levels of lessons, a chord trainer, a transition trainer with adaptive tempo, a strumming school, timed daily practice with streaks, step-by-step "Learn this song" from any song page, music theory, assessments, a progress dashboard and achievements. A chord counts as mastered only on evidence, never on a single click: clean string-by-string checks on two different days, a one-minute-changes score and your own confidence rating. Microphone checks are offered where available. Where the app cannot verify something technically (finger placement, for example), it asks you to assess yourself and labels the result that way.
 
-> **Content status.** Every chart comes from Kumzitz Book 1 (© Josh Davidovici), converted from the PDF with chords and lyrics as printed, and marked **Unverified**. **Permission to publish the book, and the songs' lyrics and music, has not been confirmed: keep any deployment private until it is.** See [docs/CONTENT_POLICY.md](docs/CONTENT_POLICY.md).
+> **Content status.** Every chart comes from Kumzitz Book 1 (© Josh Davidovici), converted from the PDF with chords and lyrics as printed, and marked **Unverified** (not yet checked by a musician). Josh Davidovici has given permission to publish the book in Kinor. The songs' words and melodies belong to their writers and publishers, whose rights are separate from the book's. See [docs/CONTENT_POLICY.md](docs/CONTENT_POLICY.md).
 
 ## Quick start
 

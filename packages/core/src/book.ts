@@ -181,8 +181,8 @@ export const BOOK_RIGHTS: Rights = {
   lyrics: 'unknown',
   music: 'unknown',
   basis:
-    'From Kumzitz Book 1 by Josh Davidovici, © Josh Davidovici. The words and melodies belong to their writers and publishers. ' +
-    'Permission to publish has not been confirmed: get it before this catalogue is made public.',
+    'From Kumzitz Book 1 by Josh Davidovici, © Josh Davidovici, published in Kinor with his permission. ' +
+    'The words and melodies belong to their writers and publishers.',
 };
 
 export const BOOK_CATEGORIES: Category[] = [

@@ -16,7 +16,7 @@ export function AboutPage() {
       </section>
       <section className="stack">
         <h2>Lyrics</h2>
-        <p className="muted">The words appear as printed in Kumzitz Book 1. The book is © Josh Davidovici, and the words and melodies belong to their writers and publishers. Permission to publish them hasn't been confirmed yet, so this catalogue shouldn't be made public until it is.</p>
+        <p className="muted">The words appear as printed in Kumzitz Book 1. The book is © Josh Davidovici and appears in Kinor with his permission. The words and melodies belong to their writers and publishers.</p>
         <p className="muted">For songs that members add, we show lyrics only when the person confirms they have the right to share them. Otherwise we keep the chords alone. We don't copy lyrics or chord charts from websites.</p>
       </section>
       <section className="stack">

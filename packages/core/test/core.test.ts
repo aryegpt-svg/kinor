@@ -29,7 +29,7 @@ describe('seed catalogue integrity', () => {
       const arrs = ARRANGEMENTS.filter((a) => a.songId === s.id);
       expect(arrs.length, s.slug).toBeGreaterThan(0);
       expect(s.catalogOnly).toBeFalsy();
-      expect(s.rights.basis).toMatch(/Permission to publish has not been confirmed/);
+      expect(s.rights.basis).toMatch(/published in Kinor with his permission/);
     }
   });
 

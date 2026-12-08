@@ -36,7 +36,7 @@
 
 Needs decisions from the project owner (see [CONTENT_POLICY.md](CONTENT_POLICY.md#open-questions-that-need-a-decision)).
 
-* Written permission from Josh Davidovici for Kumzitz Book 1, and agreements with the songs' publishers (or a licensing aggregator). Store licence references per arrangement. Until then the deployment stays private.
+* Permission from Josh Davidovici for Kumzitz Book 1 ✅ (8 December 2026). Next: agreements with the songs' writers and publishers (or a licensing aggregator), with a licence reference stored per arrangement.
 * Musician verification of the 117 book arrangements. Mark them Verified only after that check.
 * Further books or repertoire, each with permission, sourced and reviewed.
 * Reviewer tools: side-by-side diff for corrections, reviewer roles per category, trust levels for frequent contributors.
