@@ -1,0 +1,92 @@
+# Spotify track for each songbook song: slug, then track id.
+# A song is listed only when Spotify has a recording whose title matches and whose artist is the one the book credits.
+# Songs with no confident match are left out and get a designed cover instead.
+acheinu--abie-rotenberg 3xPOFxr5UX2vbKCpHVrxSi
+acheinu--lev-tahor 3guguGEp5NMx9p85bYMbLF
+aderaba 1beOPyEUXMYUCi1EFKpDiN
+# no match: adam-harishon-niggun (Suki and Ding not found), adon-olam (not on Lev Tahor albums)
+anavim 7dOTgZL1ZCm8G36puXCJgj
+ani-maamin 2P5jgySXbMpIcnKLWrKKgh
+av-harachamim 1IMAKpOyo1bJoBTxPlfz4w
+# no match: al-zeh, ana-bikoach, ana-hashem
+batuach-ani 5bFSZAJR4pZQpWv7grGYeS
+bilvavi 3MoC8ZbBJUvrK3rGXtDa4A
+birkas-habayis 5ydlkW30alZ8s73ncz06hC
+bisheim-hashem--benny-friedman 6Az3z0HLxn4vty4HU3qBEU
+boee-veshalom 5Ppho3YU4MPR39yzKsOg3o
+chaim-shel-shalom 086tS85Fhl7hUL5LguiZph
+# no match: birkat-habonim, bisheim-hashem--shlomo-carlebach
+chamol 4TiHmvhjKuV2EAmlsjBfFL
+eilecha 6clh3gigag6uioeYFb1lhs
+ekra 5hDKVfHbepA2KQQyFWTKbs
+el-hanaar-hazeh 7yYNdHdMaRUkkvW84e5z39
+esa-einei--shalsheles 7L3WPz02R5Y0NRDKSqAZvg
+far-dir 265VKUDfUVisMRfxIMli8r
+gam-ki-eilech 0wxJM33QNXArUMFA7gMCuP
+# retry via artist top tracks: dov-ber (Zusha)
+esa-einei--shlomo-carlebach 1Nj46N8sqJyCT3jIfc7li7
+haben-yakir-li 4SPPliZCwlCaarxZzY94AN
+hineni-biyadcha 43hGGykDbltr6uJNXjaYfk
+hineni-rofeh-lach 6RtfnuzmcaAQxAE3TdrudF
+hiney-ma-tov 3XRguQ3JmBOi5JhBTa786s
+# no match: havdalah, hishbati; retry: hinei-onoichi (Abie)
+im-eshkochech--lev-tahor 4gNSzvS8vYq0eWqyv7JEbi
+im-eshkochech--mbd 4BdiaTj8erbpjGC1zyf2KZ
+ivdu 4ibFZiG1rcA4wIEgFAMdKG
+kanei-leshimcha 6JwBIOsrKrMGdY1JFmxvGk
+keracheim 7aFiLl4rm0nLcJydiw7JsJ
+ki-hu 44v04i1vGcsjP2L6RhlFOD
+ki-karov 3wPqQSMGv6lgLjpxkuuyTg
+# no match: kah-echsof (Karlin is a chassidus, no performer)
+kiddish 6DKC0mAYsVBfSLDZNP85SP
+kishoshana 4fMgKkDXC8ys3pzKW43qw5
+kol-berama--abie-rotenberg 2jKDgya5tgrE6OAfwZFNHn
+kol-berama--simcha-leiner 6HAzoKCD6jdWdfBXyRiaF7
+kol-hanechalim 3azi2XajmtjPFwqUfSMn4T
+# no match: ki-nicham, kshehalev-bocheh; retry: ko-amar (Motty Steinmetz top tracks)
+lakol-zman 4ft11oz5WZsWw6BAzUhfg7
+lev-tahor 6bvKmjKCfMpkrJR1xltmjz
+limaan-achai 2HRaNRfHhuWsRHHnmnAgGn
+limaancha 6i21d8Z4NviWLmuYx7dIsY
+machnisei-rachamim 5VoCg74VUBaiFSyptuZGJF
+# no match: k-ayol-tzama-nafshi; retry: letav-uvid (Avrumi Berko), maskil-li-asaf (Yosef Chaim Shwekey)
+mashiach 7C0YN1nI6GofTpJTzyOdy5
+mesikus-hatorah 4bZBa2EYx5oRHHDCAIXk3Q
+min-hameitzar 3hAlI1LGiHW58Nh6dUVZoy
+na-ar-hayisi 2IgLE417VQnn8rTc0eE7fk
+nachamu--tzlil-vizemer-choir 2BLwLaq3KpJ58ByNxShANo
+nachamu--shlomo-carlebach 0NdIHg1iMNfQApglZAasvA
+nekadeish 3YuvcTu6kNgZovTM8z8FJy
+neshoma 1VAo08i7sM56YeGdyxm574
+# no match: modeh-ani
+nishmas 3oMNAR81x98UZcwzjubBvQ
+olatz 0r4cHbRHWQkk5QCMcsc8gW
+refaeinu 0ux8Y5cvx7ky6wBwrld08C
+refuah 2zK2prPADKOZg2RQ8wUXL3
+riboin 1t4vuDYFvfM26zQvfo8eDU
+shabbos-hayom-chazeik 7h7AjpbOq1rENMShsmWKfJ
+shema-koleinu 3s05AlpTkICTQoKps3DGPn
+# no match: niggun-hastara
+shema 11sUmEZEyMnmsh3LPhRMwd
+shifchi 1iLnon1Sl2mohHH1agT3ua
+shiru-lamelech 7MhT91Nno9aMxedxY0Tr0f
+shma-koleinu 6xVX1RvPZDVdBLZRXYua8U
+tefila-leoni 3TKlxpVSlWnTEouWJbyfBc
+tniyeleh 7101ULSewxzPKBMy8x0oCD
+torah-hakedosha-vi-ata-kisvu-lachem 0GJuT2FlM2jxnz7zgI9I4s
+# no match: tov-lehodos (Avromie Flam)
+tzion 0pcX2jz2uc81AL9Xm56fKg
+umacha 0Xo68e5NT4TjfmMqF0VUfC
+va-ani-bichasdecha 55BwepHkPclTqLcmTDGRRS
+vehi-she-amda 4dBL9FotZ1P78VTDsyBnzh
+vehoair 5Q9r5kTD8wN7CFNzu8htKH
+# retry: venah-al-tatzrichenu (Shwekey), veseoreiv (Rechnitz), uvinei (Lev Tahor albums)
+vezakeini 7DJp0AeLozf5QoaHzdxif5
+vihareinu 3QtHeTnFgciTwXT8SfLaUr
+yaaleh 62UFVYtXVwy4arHdbk04xA
+yedid-nefesh 46qGwRaM1tUNwL8FU0eStP
+yehi-shalom 1i2tOhUOYEUSlI1MgpD9El
+# no match: vihayu-limshisa, vihinei-hashem, yaaleh-viyavo (only an a-cappella "Yaaleh", not clearly the same), vahaviosim, visein-banu (no credited artist)
+ko-amar 6gBVnG1ZT754MUL7TRRDaC
+veseoreiv 5P8VN3QQ7gk9aPbvkEy3FW
+vilirushalayim 7EmPWcRFHgYRBZ8AuzvPXS

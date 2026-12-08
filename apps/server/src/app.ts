@@ -8,7 +8,7 @@
  *    "X-Kinor-Client" (browsers can't send it cross-site without a CORS preflight).
  *  - Input validation with zod on every body; consistent JSON errors.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import cookie from '@fastify/cookie';
@@ -327,6 +327,15 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   // ── Web app ────────────────────────────────────────────────────────────────
   if (opts.staticDir && existsSync(join(opts.staticDir, 'index.html'))) {
     await app.register(fastifyStatic, { root: opts.staticDir, wildcard: false, index: ['index.html'] });
+    // The whole app as one HTML file (built by `npm run build:preview`), for keeping on a device.
+    const single = join(opts.staticDir, '..', 'dist-preview', 'index.html');
+    app.get('/download/kinor.html', async (_req, reply) => {
+      if (!existsSync(single)) return reply.status(404).send({ error: 'The single-file app has not been built yet. Run npm run build:preview.' });
+      return reply
+        .header('Content-Disposition', 'attachment; filename="Kinor.html"')
+        .type('text/html; charset=utf-8')
+        .send(readFileSync(single));
+    });
     app.setNotFoundHandler((req, reply) => {
       if (req.method === 'GET' && !req.url.startsWith('/api/')) return reply.type('text/html').sendFile('index.html');
       return reply.status(404).send({ error: 'Not found' });

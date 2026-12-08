@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import type { SongSummary } from '@kinor/core';
+import { artistArt, songArt, type SongSummary } from '@kinor/core';
+import { ArtistAvatar, ArtistCard, ArtistSpotify, Backdrop, CoverCard, Shelf } from '../components/Covers';
+import { Icon } from '../components/icons';
 import { PageHead } from '../components/Shell';
 import { ErrorNote, Link, Loading, Note, SongList, keyName } from '../components/ui';
 import { useApp, useAsync } from '../lib/store';
@@ -41,6 +43,8 @@ function FilterBar({ songs, f, set, fixed }: { songs: SongSummary[]; f: Filters;
           ))}
         </div>
       )}
+      <details className="filters" open={wideScreen() && fixed !== 'artist'}>
+      <summary className="btn sm ghost"><Icon name="settings" />Filter and sort{active ? ' · on' : ''}</summary>
       <div className="form-grid">
         {fixed !== 'artist' && (
           <label className="field"><span>Artist</span>
@@ -78,19 +82,49 @@ function FilterBar({ songs, f, set, fixed }: { songs: SongSummary[]; f: Filters;
         <label className="check"><input type="checkbox" checked={f.playable} onChange={(e) => set({ ...f, playable: e.target.checked })} />Only songs with chords</label>
         {active && <button className="btn sm ghost" onClick={() => set({ ...NONE, ...(fixed ? { [fixed]: f[fixed] } : {}) })}>Clear filters</button>}
       </div>
+      </details>
     </div>
   );
 }
 
+const VIEW_KEY = 'kinor:browse-view';
+const wideScreen = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 760px)').matches;
+function savedView(): 'grid' | 'list' {
+  try { return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'; } catch { return 'grid'; }
+}
+
 function Filtered({ songs, fixed, initial }: { songs: SongSummary[]; fixed?: 'category' | 'artist'; initial?: Partial<Filters> }) {
   const [f, set] = useState<Filters>({ ...NONE, ...initial });
+  const [view, setView] = useState(savedView);
   const list = useMemo(() => apply(songs, f), [songs, f]);
+  const choose = (v: 'grid' | 'list') => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* storage blocked */ } };
   return (
     <>
       <FilterBar songs={songs} f={f} set={set} fixed={fixed} />
-      <p className="small muted" style={{ marginBottom: 8 }}>{list.length} song{list.length === 1 ? '' : 's'}</p>
-      <SongList songs={list} empty="No songs match these filters." />
+      <div className="row between" style={{ marginBottom: 10 }}>
+        <p className="small muted">{list.length} song{list.length === 1 ? '' : 's'}</p>
+        <div className="seg" role="group" aria-label="View">
+          <button aria-pressed={view === 'grid'} onClick={() => choose('grid')}><Icon name="grid" />Covers</button>
+          <button aria-pressed={view === 'list'} onClick={() => choose('list')}><Icon name="list" />List</button>
+        </div>
+      </div>
+      {view === 'grid'
+        ? (list.length ? <div className="cover-grid">{list.map((s) => <CoverCard key={s.id} song={s} />)}</div> : <div className="empty">No songs match these filters.</div>)
+        : <SongList songs={list} empty="No songs match these filters." />}
     </>
+  );
+}
+
+function ArtistShelf() {
+  const { catalog } = useApp();
+  const artists = useMemo(() => catalog!.artists
+    .map((a) => ({ a, list: catalog!.songs.filter((s) => s.artists.some((x) => x.id === a.id)) }))
+    .filter((x) => x.list.length)
+    .sort((x, y) => x.a.name.localeCompare(y.a.name)), [catalog]);
+  return (
+    <Shelf title={`Artists · ${artists.length}`} wide>
+      {artists.map(({ a, list }) => <ArtistCard key={a.id} slug={a.slug} name={a.name} count={list.length} covers={list} />)}
+    </Shelf>
   );
 }
 
@@ -100,6 +134,8 @@ export function BrowsePage() {
   return (
     <div className="wrap page">
       <PageHead title="Browse songs" sub="Every song in Kinor. Filter by category, artist, key or how hard it is to play." />
+      <ArtistShelf />
+      <h2 style={{ margin: '8px 0 14px' }}>All songs</h2>
       <Filtered songs={catalog!.songs} />
     </div>
   );
@@ -126,15 +162,33 @@ export function ArtistPage({ slug }: { slug: string }) {
   if (loading && !data) return <Loading />;
   if (error || !data) return <div className="wrap page"><ErrorNote error={error ?? 'Not found'} retry={reload} /></div>;
   const { artist, songs } = data;
+  const lead = artistArt(artist.slug)?.image ?? songs.map((s) => songArt(s.slug)?.image).find(Boolean);
+  const playable = songs.filter((s) => s.arrangementCount > 0 && !s.catalogOnly);
   return (
-    <div className="wrap page">
-      <PageHead title={<>{artist.name} {artist.nameHebrew && <span className="he muted" dir="rtl" style={{ fontSize: '.6em' }}>{artist.nameHebrew}</span>}</>} sub={artist.description} />
+    <div className="artist-page">
+      <section className="artist-hero">
+        <Backdrop src={lead} />
+        <div className="wrap artist-in">
+          <ArtistAvatar slug={artist.slug} name={artist.name} covers={songs} />
+          <div className="stack" style={{ gap: 8 }}>
+            <span className="small spot-kicker">Artist</span>
+            <h1>{artist.name} {artist.nameHebrew && <span className="he" dir="rtl" style={{ fontSize: '.6em' }}>{artist.nameHebrew}</span>}</h1>
+            <p className="muted">{songs.length} song{songs.length === 1 ? '' : 's'} in the book{artist.description ? ` · ${artist.description}` : ''}</p>
+            <div className="row tight">
+              {playable[0] && <Link to="play" param={playable[0].slug} className="btn primary"><Icon name="play" filled />Play “{playable[0].title}”</Link>}
+              <ArtistSpotify slug={artist.slug} />
+            </div>
+          </div>
+        </div>
+      </section>
+      <div className="wrap page" style={{ paddingTop: 20 }}>
       {songs.every((s) => s.catalogOnly || !s.arrangementCount) && songs.length > 0 && (
         <div style={{ marginBottom: 16 }}>
           <Note>{artist.name}'s songs are under copyright. They will get chord charts once a licence is in place or a reviewed community arrangement is approved. <Link to="community">Request a song</Link>.</Note>
         </div>
       )}
       <Filtered songs={songs} fixed="artist" initial={{ artist: artist.id }} />
+      </div>
     </div>
   );
 }

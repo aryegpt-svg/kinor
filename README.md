@@ -34,6 +34,12 @@ npm run build:preview         # → apps/web/dist-preview/index.html
 
 This builds the whole app as one self-contained HTML page that runs without the server. It uses hash routing, keeps your library in the browser (localStorage) and leaves out the parts that need a server or a microphone: accounts, sharing links, community submissions, review and the microphone tuner.
 
+The same file is the downloadable app: `npm run build` builds it too, and the server offers it at `/download/kinor.html` (the **Get the app** page links to it). Served from the website, Kinor can also be installed as an app (web app manifest, PNG and maskable icons, service worker).
+
+### Album covers
+
+76 of the 105 songs show the cover of the album their recording appears on, and the artists show their Spotify photo. The images are linked from Spotify (`i.scdn.co`), never copied into the repository, and each song links back to its recording on Spotify. The matches are listed in `content/spotify/tracks.txt` and `artists.txt`; `python3 scripts/spotify-covers.py` turns them into `packages/core/src/covers-data.ts` through Spotify's public oEmbed endpoint. Songs without a match get a designed cover with the song's name.
+
 ## Scripts
 
 | Command | What it does |

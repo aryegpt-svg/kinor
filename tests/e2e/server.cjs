@@ -25,7 +25,8 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
   await page.goto(BASE + '/');
   await page.waitForSelector('h1');
   check((await page.locator('h1').first().textContent()).includes('Kumzitz Book'), 'home heading');
-  check(await page.locator('.featured .dgm').count() >= 3, 'featured song shows chord diagrams');
+  await page.waitForSelector('.spotlight .dgm');
+  check(await page.locator('.spotlight .dgm').count() >= 1, 'featured song shows chord diagrams');
   await shot('01-home');
 
   // Search suggestions (a spelling the book doesn't use)
@@ -280,6 +281,24 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
   await dp.goto(BASE + '/song/kah-echsof');
   await dp.waitForSelector('.sheet');
   await dp.screenshot({ path: `${OUT}/30-dark-song.png` });
+
+  // Covers, artists and getting the app
+  await dp.goto(BASE + '/');
+  await dp.waitForSelector('.spotlight');
+  check(await dp.locator('.shelf').count() >= 4, 'home shows shelves of covers');
+  await dp.locator('.acard').first().click();
+  await dp.waitForSelector('.artist-hero');
+  check((await dp.locator('.artist-hero h1').textContent()).length > 0, 'artist card opens the artist page');
+  check(await dp.locator('.cover-grid .ccard').count() >= 1, 'artist page lists songs as covers');
+  await dp.goto(BASE + '/app');
+  await dp.waitForSelector('text=Download the one-file app');
+  const href = await dp.locator('a[download]').getAttribute('href');
+  const dl = await dp.request.get(BASE + href);
+  check(dl.ok() && (dl.headers()['content-disposition'] || '').includes('Kinor.html'), 'Get the app downloads Kinor.html');
+  check((await dl.text()).includes('<script type="module">'), 'downloaded file is the whole app in one file');
+  const man = await (await dp.request.get(BASE + '/manifest.webmanifest')).json();
+  check(man.icons.some((i) => i.purpose === 'maskable') && man.display === 'standalone', 'manifest is installable');
+  await dp.screenshot({ path: `${OUT}/31-dark-app.png` });
 
   console.log('\nConsole/page errors:', errors.length ? '\n' + errors.join('\n') : 'none');
   console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');

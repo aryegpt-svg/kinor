@@ -1,3 +1,4 @@
+import { GetAppPage } from './pages/GetApp';
 import { useEffect } from 'react';
 import { AppProvider, useApp } from './lib/store';
 import { useRoute } from './lib/router';
@@ -53,6 +54,7 @@ function Routes() {
     case 'review': return <ReviewPage />;
     case 'account': return <AccountPage />;
     case 'about': return <AboutPage />;
+    case 'app': return <GetAppPage />;
     case 'academy': return <AcademyHomePage />;
     case 'lessons': return <LessonsPage />;
     case 'lesson': return <LessonPage id={p} />;

@@ -1,7 +1,7 @@
 /* Kinor service worker: offline app shell, catalogue and songs you've opened.
  * Personal data (library, account) is never cached. */
-const VERSION = 'kinor-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/icon.svg'];
+const VERSION = 'kinor-v2';
+const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

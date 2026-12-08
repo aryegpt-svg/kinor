@@ -1,9 +1,24 @@
 {
+  "id": "/",
   "name": "Kinor Guitar Songbook",
   "short_name": "Kinor",
+  "description": "Guitar chords for Kumzitz Book 1: change the key, find the best capo, play along, and learn guitar with Guitar Academy.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#fdfcf9",
   "theme_color": "#1b1a17",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "categories": ["music", "education"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Browse songs", "url": "/browse", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Guitar Academy", "url": "/academy", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Tuner", "url": "/tools", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
 }

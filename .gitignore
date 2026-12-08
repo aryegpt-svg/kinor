@@ -7,3 +7,4 @@ apps/web/dist-preview/
 test-results/
 screenshots/
 __pycache__/
+download/

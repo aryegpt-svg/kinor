@@ -34,7 +34,13 @@ The whole catalogue is **Kumzitz Book 1** by Josh Davidovici (every page carries
 
 ## Audio
 
-All sound in Kinor is synthesised in the browser: chord strums, arpeggios, metronome clicks and tuning notes. Kinor does not stream or host commercial recordings. Links to official recordings will be added only through licensed partners or the rights holders' own players.
+All sound in Kinor is synthesised in the browser: chord strums, arpeggios, metronome clicks and tuning notes. Kinor does not stream or host commercial recordings. Recordings are reached only through Spotify: a "Listen on Spotify" link, and a "Play here" button that opens Spotify's own embedded player (the player Spotify provides for this purpose; playback follows the listener's Spotify account and Spotify's terms).
+
+## Album covers
+
+* A song shows a cover only when a Spotify track has the same title and is credited to the artist the book credits. Where no such track was found, the song gets a designed cover (its name on a colour), never a guessed one.
+* Covers and artist photos are shown from Spotify's image servers with a link back to the track or artist, and the song page says "Cover art from Spotify". Kinor does not copy, store or edit the images.
+* A cover only identifies the recording. It does not mean the book's chords match that recording.
 
 ## Guitar Academy
 

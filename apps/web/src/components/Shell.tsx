@@ -97,6 +97,7 @@ export function Header() {
             <Menu label="More" items={[
               { label: 'Daily practice', icon: 'clock', onClick: () => navigate('practice') },
               { label: 'Chord trainer', icon: 'grid', onClick: () => navigate('trainer') },
+              { label: 'Get the app', icon: 'download', onClick: () => navigate('app') },
               { label: 'Strumming patterns', icon: 'hand', onClick: () => navigate('strumming') },
               { label: 'Tuner & metronome', icon: 'tune', onClick: () => navigate('tools') },
               { label: 'Community', icon: 'users', onClick: () => navigate('community') },
@@ -138,6 +139,7 @@ export function Footer() {
           <Link to="community">Request a song</Link>
           <Link to="chords">Chord dictionary</Link>
           <Link to="academy">Guitar Academy</Link>
+          <Link to="app">Get the app</Link>
         </span>
       </div>
     </footer>

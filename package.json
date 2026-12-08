@@ -12,7 +12,7 @@
     "dev": "npm run dev --workspace @kinor/server & npm run dev --workspace @kinor/web",
     "dev:web": "npm run dev --workspace @kinor/web",
     "dev:server": "npm run dev --workspace @kinor/server",
-    "build": "npm run build --workspace @kinor/web && npm run build --workspace @kinor/server",
+    "build": "npm run build --workspace @kinor/web && npm run build:preview --workspace @kinor/web && npm run build --workspace @kinor/server",
     "build:preview": "npm run build:preview --workspace @kinor/web",
     "start": "npm run start --workspace @kinor/server",
     "test": "vitest run",

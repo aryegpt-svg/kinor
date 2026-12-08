@@ -8,7 +8,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 export type RouteName =
-  | 'home' | 'browse' | 'category' | 'artist' | 'search' | 'song' | 'play' | 'chords' | 'strumming' | 'tools'
+  'app' | 'home' | 'browse' | 'category' | 'artist' | 'search' | 'song' | 'play' | 'chords' | 'strumming' | 'tools'
   | 'library' | 'songbook' | 'shared' | 'new' | 'edit' | 'community' | 'review' | 'account' | 'about' | 'not-found'
   // Guitar Academy
   | 'academy' | 'lessons' | 'lesson' | 'trainer' | 'transitions' | 'strum-school' | 'practice' | 'learn' | 'theory' | 'progress' | 'assessment';
@@ -21,7 +21,7 @@ export interface Route {
 
 // A few Academy routes work with or without a parameter (e.g. /trainer and /trainer/Am).
 const WITH_PARAM: RouteName[] = ['category', 'artist', 'song', 'play', 'songbook', 'shared', 'edit', 'lesson', 'trainer', 'learn', 'theory', 'assessment'];
-const NO_PARAM: RouteName[] = ['browse', 'search', 'chords', 'strumming', 'tools', 'library', 'new', 'community', 'review', 'account', 'about',
+const NO_PARAM: RouteName[] = ['app', 'browse', 'search', 'chords', 'strumming', 'tools', 'library', 'new', 'community', 'review', 'account', 'about',
   'academy', 'lessons', 'trainer', 'transitions', 'strum-school', 'practice', 'learn', 'theory', 'progress'];
 
 /** Academy routes, for navigation highlighting. */

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { REPORT_REASONS, STATUS_DESCRIPTIONS, type Arrangement, type ArrangementStatus, type Report, type SongDetail, type SongSettings } from '@kinor/core';
+import { REPORT_REASONS, songArt, STATUS_DESCRIPTIONS, type Arrangement, type ArrangementStatus, type Report, type SongDetail, type SongSettings } from '@kinor/core';
 import { DIFFICULTY_LABELS, chordToString, keyToString, patternsFor, suggestPattern, type TimeSignature } from '@kinor/theory';
 import { ChordSheet, type ChordText } from '../components/ChordSheet';
 import { ChordDiagram, Pips } from '../components/ChordDiagram';
@@ -7,6 +7,7 @@ import { CapoControl, ChordDialog, LevelControl, TransposeControl } from '../com
 import { PatternPlayer } from '../components/StrumPattern';
 import { Dialog, ErrorNote, Link, Loading, Menu, Note, Segmented, StatusBadge, Stars, keyName } from '../components/ui';
 import { Icon } from '../components/icons';
+import { Backdrop, Cover, SpotifyListen } from '../components/Covers';
 import { useApp, useAsync } from '../lib/store';
 import { setPrefs, usePrefs } from '../lib/prefs';
 import { navigate, useDocumentTitle } from '../lib/router';
@@ -273,7 +274,10 @@ export function SongPage({ slug }: { slug: string }) {
 
   return (
     <div className="wrap">
-      <header className="song-head">
+      <header className="song-head with-cover">
+        <Backdrop src={songArt(song.slug)?.image} />
+        <Cover song={{ ...song, artists: d.artists }} large className="song-cover" />
+        <div className="song-head-main">
         <div className="row between" style={{ alignItems: 'flex-start' }}>
           <div className="stack" style={{ gap: 4 }}>
             <h1>{song.title}</h1>
@@ -298,6 +302,8 @@ export function SongPage({ slug }: { slug: string }) {
             const cat = app.catalog!.categories.find((x) => x.slug === c);
             return cat ? <Link key={c} to="category" param={c} className="chip">{cat.name}</Link> : null;
           })}
+        </div>
+        <SpotifyListen slug={song.slug} />
         </div>
       </header>
 

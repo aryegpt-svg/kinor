@@ -18,6 +18,8 @@
   * dark mode, phone layout, print styles, offline caching
 * Single-file device-only preview.
 * Catalogue replaced by Kumzitz Book 1 (105 songs, 117 arrangements), imported from the PDF with chord positions as printed, plus a version switch for songs the book gives in two keys or versions.
+* Album covers from Spotify for 76 songs and artist photos, designed covers for the rest; cover shelves on Home, cover grids on Browse and artist pages, a Spotify link and embedded player on song pages.
+* Get the app: installable web app (manifest, icons, iOS steps) and the single-file download at `/download/kinor.html`.
 
 ## Guitar Academy ✅
 
@@ -46,7 +48,7 @@ Needs decisions from the project owner (see [CONTENT_POLICY.md](CONTENT_POLICY.m
 ## Phase 4: Scale and reach
 
 * Postgres and a search service with a Hebrew analyser. CDN for the web build.
-* Installable app polish (PWA install prompts, background sync for library changes made offline).
+* Background sync for library changes made offline; native app-store builds if wanted (they need a developer account and signing).
 * Native wrappers (Capacitor) for app stores, Bluetooth pedal pairing tips, and better wake-lock handling on iOS.
 * Licensed audio and video embeds from rights holders.
 * Hebrew interface (RTL UI), and Yiddish and French interface strings.

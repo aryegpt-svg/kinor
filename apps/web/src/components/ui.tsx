@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { STATUS_DESCRIPTIONS, STATUS_LABELS, type ArrangementStatus, type SongSummary } from '@kinor/core';
 import { Icon, type IconName } from './icons';
+import { Cover } from './Covers';
 import { href, onLinkClick, type RouteName } from '../lib/router';
 import { useApp } from '../lib/store';
 import { usePrefs } from '../lib/prefs';
@@ -120,6 +121,7 @@ export function SongLink({ song, extra }: { song: SongSummary; extra?: ReactNode
   const prefs = usePrefs();
   return (
       <Link to="song" param={song.slug} className="songrow">
+        <Cover song={song} className="thumb" />
         <div>
           <div className="t">{song.title}{song.titleHebrew && <span className="he" dir="rtl">{song.titleHebrew}</span>}</div>
           <div className="a">{song.artists.map((a) => a.name).join(', ') || 'Unknown artist'}{song.firstLine ? <span className="faint"> · {song.firstLine}</span> : null}</div>
