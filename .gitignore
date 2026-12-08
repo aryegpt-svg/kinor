@@ -6,3 +6,4 @@ dist/
 apps/web/dist-preview/
 test-results/
 screenshots/
+__pycache__/

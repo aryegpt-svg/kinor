@@ -67,7 +67,8 @@ export interface Song {
 }
 
 export interface ArrangementSource {
-  type: 'editorial' | 'community' | 'licensed' | 'user';
+  /** editorial: written by Kinor; book: from a printed songbook; licensed: from a licensed catalogue. */
+  type: 'editorial' | 'book' | 'community' | 'licensed' | 'user';
   credit: string;
   note?: string;
 }

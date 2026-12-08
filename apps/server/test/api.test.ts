@@ -42,24 +42,23 @@ async function reviewer() {
 describe('catalogue', () => {
   it('serves the seeded catalogue and song pages', async () => {
     const cat = (await api().get('/api/catalog')).json();
-    expect(cat.songs.length).toBeGreaterThan(20);
-    const song = (await api().get('/api/songs/hava-nagila')).json();
-    expect(song.song.title).toBe('Hava Nagila');
-    expect(song.arrangements.length).toBe(2);
+    expect(cat.songs.length).toBe(105);
+    const song = (await api().get('/api/songs/hinei-onoichi')).json();
+    expect(song.song.title).toBe('Hinei Onoichi');
+    expect(song.arrangements.map((a: { name: string }) => a.name)).toEqual(['Version 1 (based on the original)', 'Version 2']);
     expect(song.arrangements[0].status).toBe('unverified');
-    const ribo = (await api().get('/api/songs/lemaan-achai')).json();
-    expect(ribo.arrangements).toEqual([]);
+    expect(song.arrangements[0].source).toEqual({ type: 'book', credit: 'Josh Davidovici · Kumzitz Book 1', note: 'Page 50 · printed: Key: Am' });
     expect((await api().get('/api/songs/nope')).statusCode).toBe(404);
   });
-  it('searches with Hebrew', async () => {
-    const res = (await api().get(`/api/search?q=${encodeURIComponent('הבה נגילה')}`)).json();
-    expect(res.hits[0].song.slug).toBe('hava-nagila');
+  it('searches transliteration variants', async () => {
+    const res = (await api().get(`/api/search?q=${encodeURIComponent('neshama')}`)).json();
+    expect(res.hits[0].song.slug).toBe('neshoma');
     expect(res.hits[0].song.lyricIndex).toBeUndefined();
   });
   it('derives sections, chords and capo recommendations in the database', async () => {
-    const secs = store.db.prepare("SELECT * FROM arrangement_sections WHERE arrangement_id = 'r-tumbalalaika'").all();
+    const secs = store.db.prepare("SELECT * FROM arrangement_sections WHERE arrangement_id = 'r-kah-echsof'").all();
     expect(secs.length).toBeGreaterThan(3);
-    const capo = store.db.prepare("SELECT * FROM capo_recommendations WHERE arrangement_id = 'r-hava-nagila' AND level = 'beginner'").get() as { capo: number };
+    const capo = store.db.prepare("SELECT * FROM capo_recommendations WHERE arrangement_id = 'r-hinei-onoichi' AND level = 'beginner'").get() as { capo: number };
     expect(capo.capo).toBe(0);
   });
 });
@@ -89,7 +88,7 @@ describe('auth', () => {
   });
   it('protects library routes', async () => {
     expect((await api().get('/api/library')).statusCode).toBe(401);
-    expect((await api().put('/api/favourites/s-hava-nagila')).statusCode).toBe(401);
+    expect((await api().put('/api/favourites/s-hinei-onoichi')).statusCode).toBe(401);
   });
 });
 
@@ -97,13 +96,13 @@ describe('personal library', () => {
   it('manages favourites, songbooks, sharing, recent and settings', async () => {
     const { cookie } = await register('lib@example.com', 'Dovid');
     const a = api(cookie);
-    expect((await a.put('/api/favourites/s-hava-nagila')).statusCode).toBe(200);
+    expect((await a.put('/api/favourites/s-hinei-onoichi')).statusCode).toBe(200);
     expect((await a.put('/api/favourites/s-does-not-exist')).statusCode).toBe(404);
     const book = (await a.post('/api/songbooks', { name: 'Friday night', kind: 'shabbos' })).json().songbook;
-    await a.post(`/api/songbooks/${book.id}/items`, { songId: 's-shalom-aleichem' });
-    await a.post(`/api/songbooks/${book.id}/items`, { songId: 's-eliyahu-hanavi' });
-    const reordered = (await a.patch(`/api/songbooks/${book.id}`, { items: [{ songId: 's-eliyahu-hanavi' }, { songId: 's-shalom-aleichem', settings: { transpose: 2, level: 'beginner' } }] })).json().songbook;
-    expect(reordered.items.map((i: { songId: string }) => i.songId)).toEqual(['s-eliyahu-hanavi', 's-shalom-aleichem']);
+    await a.post(`/api/songbooks/${book.id}/items`, { songId: 's-neshoma' });
+    await a.post(`/api/songbooks/${book.id}/items`, { songId: 's-tefila-leoni' });
+    const reordered = (await a.patch(`/api/songbooks/${book.id}`, { items: [{ songId: 's-tefila-leoni' }, { songId: 's-neshoma', settings: { transpose: 2, level: 'beginner' } }] })).json().songbook;
+    expect(reordered.items.map((i: { songId: string }) => i.songId)).toEqual(['s-tefila-leoni', 's-neshoma']);
     expect(reordered.items[1].settings).toEqual({ transpose: 2, level: 'beginner' });
     const shared = (await a.post(`/api/songbooks/${book.id}/share`, { shared: true })).json().songbook;
     expect(shared.shareToken).toBeTruthy();
@@ -112,13 +111,13 @@ describe('personal library', () => {
     expect(pub.ownerName).toBe('Dovid');
     await a.post(`/api/songbooks/${book.id}/share`, { shared: false });
     expect((await api().get(`/api/shared/${shared.shareToken}`)).statusCode).toBe(404);
-    await a.post('/api/recent', { songId: 's-tumbalalaika' });
-    await a.put('/api/settings/s-tumbalalaika', { transpose: -2, capo: 'auto', level: 'intermediate' });
+    await a.post('/api/recent', { songId: 's-tniyeleh' });
+    await a.put('/api/settings/s-tniyeleh', { transpose: -2, capo: 'auto', level: 'intermediate' });
     await a.put('/api/chord-preferences', { chordKey: '5:maj', frets: '1,x,3,2,1,1' });
     const lib = (await a.get('/api/library')).json().library;
-    expect(lib.favourites).toEqual(['s-hava-nagila']);
-    expect(lib.recent[0].songId).toBe('s-tumbalalaika');
-    expect(lib.settings['s-tumbalalaika']).toEqual({ transpose: -2, capo: 'auto', level: 'intermediate' });
+    expect(lib.favourites).toEqual(['s-hinei-onoichi']);
+    expect(lib.recent[0].songId).toBe('s-tniyeleh');
+    expect(lib.settings['s-tniyeleh']).toEqual({ transpose: -2, capo: 'auto', level: 'intermediate' });
     expect(lib.chordPreferences['5:maj']).toBe('1,x,3,2,1,1');
     expect(lib.songbooks).toHaveLength(1);
   });
@@ -161,11 +160,11 @@ describe('community workflow', () => {
     const rev = await reviewer();
     const sub = (await api(user.cookie).post('/api/submissions', {
       type: 'new-song',
-      payload: { title: 'Ani Ma’amin (my melody)', artistName: 'Shmuel', key: 'Am', chordpro: '[Am]My own words [E7]here [Am]now', lyricsAuthorised: true, rightsConfirmation: 'I wrote these words and this melody.' },
+      payload: { title: 'A Niggun of My Own', artistName: 'Shmuel', key: 'Am', chordpro: '[Am]My own words [E7]here [Am]now', lyricsAuthorised: true, rightsConfirmation: 'I wrote these words and this melody.' },
     })).json().submission;
     expect(sub.status).toBe('pending');
     let cat = (await api().get('/api/catalog')).json();
-    expect(cat.songs.some((s: { title: string }) => s.title.startsWith('Ani Ma'))).toBe(false);
+    expect(cat.songs.some((s: { title: string }) => s.title === 'A Niggun of My Own')).toBe(false);
     // Regular users can't review.
     expect((await api(user.cookie).get('/api/admin/submissions')).statusCode).toBe(403);
     const queue = (await api(rev.cookie).get('/api/admin/submissions')).json().submissions;
@@ -173,7 +172,7 @@ describe('community workflow', () => {
     const approved = (await api(rev.cookie).post(`/api/admin/submissions/${sub.id}/approve`, { status: 'community' })).json().submission;
     expect(approved.status).toBe('approved');
     cat = (await api().get('/api/catalog')).json();
-    const song = cat.songs.find((s: { title: string }) => s.title.startsWith('Ani Ma'));
+    const song = cat.songs.find((s: { title: string }) => s.title === 'A Niggun of My Own');
     expect(song.status).toBe('community');
     const detail = (await api().get(`/api/songs/${song.slug}`)).json();
     expect(detail.arrangements[0].chordpro).toContain('My own words');
@@ -182,7 +181,7 @@ describe('community workflow', () => {
     const user = await register('nolyrics@example.com');
     const sub = (await api(user.cookie).post('/api/submissions', {
       type: 'arrangement',
-      payload: { songId: 's-hava-nagila', chordpro: '[E]Some copyrighted words [Am]here', lyricsAuthorised: true },
+      payload: { songId: 's-hinei-onoichi', chordpro: '[E]Some copyrighted words [Am]here', lyricsAuthorised: true },
     })).json().submission;
     const arr = store.db.prepare('SELECT chordpro, lyrics_authorised FROM arrangements WHERE id = ?').get(sub.payload.arrangementId) as { chordpro: string; lyrics_authorised: number };
     expect(arr.chordpro).not.toContain('copyrighted');
@@ -192,8 +191,8 @@ describe('community workflow', () => {
   it('pending arrangements are visible only to the submitter and reviewers; rejection removes them', async () => {
     const user = await register('pend@example.com');
     const rev = await reviewer();
-    const sub = (await api(user.cookie).post('/api/submissions', { type: 'easier-version', payload: { songId: 's-tumbalalaika', chordpro: '[Am] [E7] [Am]' } })).json().submission;
-    const count = async (cookie?: string) => (await api(cookie).get('/api/songs/tumbalalaika')).json().arrangements.length;
+    const sub = (await api(user.cookie).post('/api/submissions', { type: 'easier-version', payload: { songId: 's-neshoma', chordpro: '[Em] [B7] [Em]' } })).json().submission;
+    const count = async (cookie?: string) => (await api(cookie).get('/api/songs/neshoma')).json().arrangements.length;
     expect(await count()).toBe(1);
     expect(await count(user.cookie)).toBe(2);
     expect(await count(rev.cookie)).toBe(2);
@@ -208,13 +207,13 @@ describe('community workflow', () => {
     const user = await register('fix@example.com');
     const rev = await reviewer();
     const sub = (await api(user.cookie).post('/api/submissions', {
-      type: 'correction', payload: { songId: 's-hevenu-shalom', arrangementId: 'r-hevenu', chordpro: '[Am]Hevenu shalom a[E7]leichem (corrected)', lyricsAuthorised: true, rightsConfirmation: 'Traditional, public domain' },
+      type: 'correction', payload: { songId: 's-yehi-shalom', arrangementId: 'r-yehi-shalom', chordpro: 'Ye[Am]hi sha[F]lom (corrected)', lyricsAuthorised: true, rightsConfirmation: 'Correction of the book chart' },
     })).json().submission;
     await api(rev.cookie).post(`/api/admin/submissions/${sub.id}/approve`, { status: 'verified' });
-    const arr = (await api().get('/api/songs/hevenu-shalom-aleichem')).json().arrangements[0];
+    const arr = (await api().get('/api/songs/yehi-shalom')).json().arrangements[0];
     expect(arr.chordpro).toContain('(corrected)');
     expect(arr.status).toBe('verified');
-    const revs = store.db.prepare("SELECT * FROM arrangement_revisions WHERE arrangement_id = 'r-hevenu'").all();
+    const revs = store.db.prepare("SELECT * FROM arrangement_revisions WHERE arrangement_id = 'r-yehi-shalom'").all();
     expect(revs).toHaveLength(1);
   });
   it('dedupes song requests into votes', async () => {
@@ -229,35 +228,35 @@ describe('community workflow', () => {
   it('rates and reports arrangements; reviewers resolve and verify', async () => {
     const user = await register('rate@example.com');
     const rev = await reviewer();
-    await api(user.cookie).post('/api/arrangements/r-dayenu/rating', { stars: 5 });
-    await api(rev.cookie).post('/api/arrangements/r-dayenu/rating', { stars: 4 });
-    const arr = (await api().get('/api/songs/dayenu')).json().arrangements[0];
+    await api(user.cookie).post('/api/arrangements/r-vezakeini/rating', { stars: 5 });
+    await api(rev.cookie).post('/api/arrangements/r-vezakeini/rating', { stars: 4 });
+    const arr = (await api().get('/api/songs/vezakeini')).json().arrangements[0];
     expect(arr.rating).toEqual({ average: 4.5, count: 2 });
-    const rep = (await api(user.cookie).post('/api/arrangements/r-dayenu/reports', { reason: 'wrong-chord', details: 'Chorus bar 3 should be C' })).json().report;
+    const rep = (await api(user.cookie).post('/api/arrangements/r-vezakeini/reports', { reason: 'wrong-chord', details: 'Chorus bar 3 should be C' })).json().report;
     const open = (await api(rev.cookie).get('/api/admin/reports')).json().reports;
     expect(open.map((r: { id: string }) => r.id)).toContain(rep.id);
     await api(rev.cookie).post(`/api/admin/reports/${rep.id}/resolve`);
     expect((await api(rev.cookie).get('/api/admin/reports')).json().reports).toHaveLength(0);
-    await api(rev.cookie).patch('/api/admin/arrangements/r-dayenu', { status: 'verified' });
-    expect((await api().get('/api/songs/dayenu')).json().arrangements[0].status).toBe('verified');
+    await api(rev.cookie).patch('/api/admin/arrangements/r-vezakeini', { status: 'verified' });
+    expect((await api().get('/api/songs/vezakeini')).json().arrangements[0].status).toBe('verified');
   });
 
   it('lists copyright reports first and lets a reviewer hide and restore an arrangement', async () => {
     const user = await register('takedown@example.com');
     const rev = await reviewer();
-    await api(user.cookie).post('/api/arrangements/r-tumbalalaika/reports', { reason: 'wrong-lyrics', details: 'Verse 2 typo' });
-    const cr = (await api(user.cookie).post('/api/arrangements/r-tumbalalaika/reports', { reason: 'copyright', details: 'I hold the rights to this arrangement' })).json().report;
+    await api(user.cookie).post('/api/arrangements/r-ani-maamin/reports', { reason: 'wrong-lyrics', details: 'Verse 2 typo' });
+    const cr = (await api(user.cookie).post('/api/arrangements/r-ani-maamin/reports', { reason: 'copyright', details: 'I hold the rights to this arrangement' })).json().report;
     const open = (await api(rev.cookie).get('/api/admin/reports')).json().reports;
     expect(open[0].id).toBe(cr.id);
 
-    expect((await api(user.cookie).patch('/api/admin/arrangements/r-tumbalalaika', { status: 'pending' })).statusCode).toBe(403);
-    await api(rev.cookie).patch('/api/admin/arrangements/r-tumbalalaika', { status: 'pending' });
-    expect((await api().get('/api/songs/tumbalalaika')).json().arrangements).toEqual([]);
-    const summary = (await api().get('/api/catalog')).json().songs.find((x: { slug: string }) => x.slug === 'tumbalalaika');
+    expect((await api(user.cookie).patch('/api/admin/arrangements/r-ani-maamin', { status: 'pending' })).statusCode).toBe(403);
+    await api(rev.cookie).patch('/api/admin/arrangements/r-ani-maamin', { status: 'pending' });
+    expect((await api().get('/api/songs/ani-maamin')).json().arrangements).toEqual([]);
+    const summary = (await api().get('/api/catalog')).json().songs.find((x: { slug: string }) => x.slug === 'ani-maamin');
     expect(summary.arrangementCount).toBe(0);
     // Reviewers still see it, so they can restore it.
-    expect((await api(rev.cookie).get('/api/songs/tumbalalaika')).json().arrangements).toHaveLength(1);
-    await api(rev.cookie).patch('/api/admin/arrangements/r-tumbalalaika', { status: 'unverified' });
-    expect((await api().get('/api/songs/tumbalalaika')).json().arrangements).toHaveLength(1);
+    expect((await api(rev.cookie).get('/api/songs/ani-maamin')).json().arrangements).toHaveLength(1);
+    await api(rev.cookie).patch('/api/admin/arrangements/r-ani-maamin', { status: 'unverified' });
+    expect((await api().get('/api/songs/ani-maamin')).json().arrangements).toHaveLength(1);
   });
 });

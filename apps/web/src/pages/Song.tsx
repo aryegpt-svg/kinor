@@ -221,7 +221,7 @@ function StrumCard({ a, arr, categories }: { a: Arranged; arr: Arrangement; cate
   if (!first) return null;
   return (
     <div className="card stack">
-      <div className="row between"><h3>Strumming</h3><span className="small muted">{time}{arr.bpm ? ` · ${arr.bpm} BPM` : ''}</span></div>
+      <div className="row between"><h3>Strumming</h3><span className="small muted">{[arr.time, arr.bpm && `${arr.bpm} BPM`].filter(Boolean).join(' · ')}</span></div>
       <select aria-label="Strumming pattern" value={pattern.id} onChange={(e) => setPid(e.target.value)}>
         {options.map((p) => <option key={p.id} value={p.id}>{p.name}{p.id === suggested.id ? ' (suggested)' : ''}</option>)}
       </select>
@@ -312,11 +312,24 @@ export function SongPage({ slug }: { slug: string }) {
             <div className="fact"><small>Capo</small><b>{r.capo === 0 ? 'None' : `Fret ${r.capo}`}</b></div>
             {r.capo > 0 && <div className="fact"><small>Shapes</small><b className="chordy">{keyToString(r.shapeKey, { unicode: prefs.unicode })}</b></div>}
             {arr.bpm && <div className="fact"><small>Tempo</small><b>{arr.bpm} BPM</b></div>}
-            <div className="fact"><small>Time</small><b>{arr.time ?? '4/4'}</b></div>
+            {arr.time && <div className="fact"><small>Time</small><b>{arr.time}</b></div>}
             <div className="fact"><small>Difficulty</small><b>{r.stats.current.rating}</b></div>
             <div className="fact"><small>Chords</small><b>{r.order.length}</b></div>
             <div className="fact" style={{ alignSelf: 'center' }}><StatusBadge status={arr.status} /></div>
           </div>
+
+          {d.arrangements.length > 1 && (
+            <div className="row versions no-print" role="group" aria-label="Versions">
+              <span className="small muted">Versions</span>
+              <div className="chips">
+                {d.arrangements.map((x) => (
+                  <button key={x.id} type="button" className="chip" aria-pressed={x.id === arr.id} onClick={() => update({ arrangementId: x.id })}>
+                    {x.name} <span className="muted">· {keyName(x.key)}{x.capo ? `, capo ${x.capo}` : ''}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="toolbar no-print">
             <div className="row">
@@ -370,7 +383,7 @@ export function SongPage({ slug }: { slug: string }) {
                 </div>
               )}
               {arr.lyricsAuthorised && a.hasLyrics && (
-                <p className="tiny faint">Lyrics shown with permission: {song.rights.basis}</p>
+                <p className="tiny faint">{song.rights.lyrics === 'unknown' ? 'Lyrics: ' : 'Lyrics shown with permission: '}{song.rights.basis}</p>
               )}
             </div>
             <aside className="rail no-print" aria-label="Song tools">

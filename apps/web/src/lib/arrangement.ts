@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import type { Arrangement, SongSettings, User } from '@kinor/core';
 import {
-  type ArrangementResult, type DisplayChord, type Level, type Sheet, arrange, chordSequence, chordToString, keyToString,
+  type ArrangementResult, type DisplayChord, type Level, type Sheet, arrange, chordSequence, chordToString, isOptionalChord, keyToString,
   parseChordPro, parseKey, stripLyrics,
 } from '@kinor/theory';
 import type { Prefs } from './prefs';
@@ -59,7 +59,8 @@ export function useArranged(
     const label = (s: string) => {
       const d = result.chords.get(s);
       if (!d) return undefined;
-      return chordToString(view === 'shapes' ? d.shape : d.sounding, { unicode: prefs.unicode });
+      const text = chordToString(view === 'shapes' ? d.shape : d.sounding, { unicode: prefs.unicode });
+      return isOptionalChord(s) ? `(${text})` : text;
     };
     return { sheet: parsed.sheet, result, level, capoSetting, transpose, view, label, display, hasLyrics: parsed.hasLyrics };
   }, [parsed, result, prefs.chordView, prefs.unicode, level, capoSetting, transpose]);

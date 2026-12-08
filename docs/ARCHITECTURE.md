@@ -4,7 +4,7 @@ Kinor is an npm-workspaces monorepo with four parts. Each part depends only on t
 
 ```
 packages/theory   pure TypeScript, no I/O       ← the music: correct, tested, reusable
-packages/core     types, seed catalogue, search ← the domain
+packages/core     types, songbook catalogue, search ← the domain
 apps/server       Fastify + SQLite              ← accounts, storage, community, review
 apps/web          React 19 + Vite               ← the product
 ```
@@ -66,7 +66,8 @@ Simplification happens in shape space, because that is where difficulty lives. E
 ## 2. Core (`packages/core`)
 
 * `types.ts`: Song, Artist, Category, Arrangement (with `status: verified | community | pending | unverified`, `lyricsAuthorised`, `rightsBasis`), Songbook, Submission, Report, User and SongSettings.
-* `seed.ts`: 14 categories, 19 artists, 33 songs. 12 public-domain songs have charts (14 arrangements, all **Unverified**). The other songs are catalogue entries only (title, artist, category, language) with no chords or lyrics.
+* `content/kumzitz-book-1/*.cho`: the 105 songs of Kumzitz Book 1 as ChordPro, chords as printed, with `{x_book_page}`, `{x_book_capo}` and `{key}` metadata and `{x_arrangement: Name}` where the book gives another version. Made by `scripts/import-book.py` (+ `scripts/book_fixes.py`) from the PDF and bundled into `src/book-data.ts` by `scripts/build-book-data.mjs`, so the server, the web app and the preview share them without file access.
+* `book.ts`: turns the files into 4 categories, 48 artists, 105 songs and 117 arrangements (all **Unverified**). It chooses each capo from the book's Capo and Key lines and moves the printed shapes up to concert pitch; `seed.ts` exports the result.
 * `search.ts`: an in-memory index used by both the server and the client. It strips niqqud and normalises Hebrew final letters. It matches transliteration variants by reducing Latin and Hebrew spellings to the same consonant skeleton (Shabbos/Shabbat, ch/kh/h, tz/ts, doubled letters, Ashkenazi tav), tolerates typos with trigrams, and searches progressions ("Am Dm E7" matches songs containing that progression in any key, through Roman-numeral fingerprints).
 
 ## 3. Server (`apps/server`)
@@ -109,7 +110,7 @@ React 19 with no UI framework. The CSS design system is in `src/styles.css` (war
 ## 5. Tests
 
 * `packages/theory/test`: 77 tests. They cover spelling, transposition in every key, chord parsing, voicing validity (each shape contains the chord's notes), capo/shape/sounding consistency, simplification that keeps function, key detection and ChordPro parsing.
-* `packages/core/test`: 13 tests for the seed catalogue and search (Hebrew, transliteration, typos, progressions).
+* `packages/core/test`: 16 tests for the songbook catalogue (every chart shows exactly the printed chords at its capo, keys and capos read from the book, book-data.ts in sync) and search (transliteration, typos, progressions).
 * `apps/server/test`: 17 API tests for auth, CSRF, ownership, privacy, sharing, the full submission → review → publish workflow, ratings, reports and takedown.
 * `tests/e2e`: Playwright walkthroughs of the server build and the preview build at desktop, tablet and phone widths. They cover search, song tools, play-along, library, sharing, private songs, the submission → approval flow, layout overflow and console errors. They run by hand for now, not in CI.
 

@@ -129,6 +129,9 @@ export function parseChord(input: string): Chord | null {
   if (!s) return null;
   // Strip trailing performance marks that often appear in charts: "C*", "G!", "D."
   s = s.replace(/[*!.]+$/, '');
+  // An optional chord, printed in parentheses: "(Am)".
+  const opt = /^\((.+)\)$/.exec(s);
+  if (opt) s = opt[1].trim();
   const rootR = parseNotePrefix(s);
   if (!rootR) return null;
   const rest = s.slice(rootR.length);
@@ -150,6 +153,11 @@ export function parseChord(input: string): Chord | null {
   const chord: Chord = { root: rootR.note, quality: q.id };
   if (bass && pc(bass) !== pc(rootR.note)) chord.bass = bass;
   return chord;
+}
+
+/** True for an optional chord written in parentheses, such as "(Am)". */
+export function isOptionalChord(symbol: string): boolean {
+  return /^\(.+\)$/.test(symbol.trim()) && parseChord(symbol) !== null;
 }
 
 export function isChordSymbol(token: string): boolean {

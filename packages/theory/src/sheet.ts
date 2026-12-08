@@ -107,7 +107,9 @@ export function parseChordPro(source: string): Sheet {
     if (current && current.lines.length === 0 && !current.isRepeat && !explicit) sections.pop();
     trimSection(current);
     counters[type] = (counters[type] ?? 0) + 1;
-    current = { type, label: label?.trim() || SECTION_LABELS[type], lines: [] };
+    // A blank label (' ') marks a paragraph with no heading of its own.
+    const name = label === undefined ? SECTION_LABELS[type] : label.trim() || (isExplicit ? SECTION_LABELS[type] : ' ');
+    current = { type, label: name, lines: [] };
     sections.push(current);
     explicit = isExplicit;
   };

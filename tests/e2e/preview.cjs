@@ -34,21 +34,21 @@ const BASE = 'http://localhost:8099/index.html';
 
   await page.goto(BASE);
   await page.waitForSelector('h1');
-  check((await page.locator('h1').first().textContent()).startsWith('Guitar chords'), 'home renders');
+  check((await page.locator('h1').first().textContent()).includes('Kumzitz Book'), 'home renders');
   check((await page.locator('footer').textContent()).includes('device-only preview'), 'footer says device-only preview');
   check(await page.locator('link[rel=manifest]').count() === 0, 'no manifest in preview');
   await shot('01-home');
 
-  // Search with Hebrew
-  await page.locator('.top .searchbox input').fill('שלום');
+  // Search with another spelling
+  await page.locator('.top .searchbox input').fill('carlebach');
   await page.waitForSelector('.suggest button');
   await page.keyboard.press('Enter');
   await page.waitForSelector('text=Results for');
   check(/^#search$/.test(await page.evaluate(() => location.hash)), 'search route is a plain #name');
-  check(await page.locator('.songs li').count() >= 2, 'Hebrew search results');
+  check(await page.locator('.songs li').count() >= 2, 'artist search results');
 
   // Song page
-  await go('#song-hava-nagila');
+  await go('#song-hinei-onoichi');
   await page.waitForSelector('.sheet .sg .c');
   const before = await page.locator('.chordstrip').textContent();
   await page.getByRole('button', { name: 'Beginner', exact: true }).first().click();
@@ -79,11 +79,11 @@ const BASE = 'http://localhost:8099/index.html';
   await page.getByRole('button', { name: 'Reset' }).click();
 
   // Play-along
-  await go('#play-tumbalalaika');
+  await go('#play-kah-echsof');
   await page.waitForSelector('.play-scroll');
   const t0 = await page.locator('.play-scroll').evaluate((e) => e.scrollTop);
   await page.getByRole('button', { name: 'Start scrolling' }).click();
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(4500); // the count-in comes first
   const t1 = await page.locator('.play-scroll').evaluate((e) => e.scrollTop);
   check(t1 > t0, `auto-scroll moves (${t0} → ${t1})`);
   await page.keyboard.press('Space');
@@ -119,9 +119,16 @@ const BASE = 'http://localhost:8099/index.html';
   await go('#library');
   await page.getByRole('button', { name: 'New songbook' }).click();
   await page.locator('.dialog').getByRole('button', { name: 'Create' }).click();
+  await page.waitForSelector('h1:has-text("Shabbos table")');
+  const bookHash = await page.evaluate(() => location.hash);
+  check(/^#songbook-[A-Za-z0-9-]+$/.test(bookHash), 'songbook route is a plain #name');
+  await go('#song-neshoma');
+  await page.getByRole('button', { name: 'Add to songbook' }).click();
+  await page.locator('.dialog').getByRole('button', { name: /Shabbos table/ }).click();
+  await page.waitForSelector('text=Added to Shabbos table');
+  await go(bookHash);
   await page.waitForSelector('ol.songs li');
-  check(/^#songbook-[A-Za-z0-9-]+$/.test(await page.evaluate(() => location.hash)), 'songbook route is a plain #name');
-  check(await page.locator('ol.songs li').count() >= 1, 'songbook created with songs');
+  check(await page.locator('ol.songs li').count() === 1, 'song added to the songbook from its page');
   await shot('04-songbook');
 
   // Private song with capo shapes
@@ -140,14 +147,14 @@ const BASE = 'http://localhost:8099/index.html';
   await page.getByRole('button', { name: 'Dark', exact: true }).click();
   await page.waitForTimeout(100);
   check(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'dark theme applies');
-  await go('#song-shalom-aleichem');
+  await go('#song-dov-ber');
   await page.waitForSelector('.sheet .sg .c');
   await shot('05-dark-song');
 
   // Phone
   const mp = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   mp.on('pageerror', (e) => errors.push(`[phone pageerror] ${e.message}`));
-  for (const h of ['', '#song-hava-nagila', '#library', '#tools', '#chords', '#strumming', '#community', '#account']) {
+  for (const h of ['', '#song-hinei-onoichi', '#song-tefila-leoni', '#library', '#tools', '#chords', '#strumming', '#community', '#account']) {
     await mp.goto(BASE + h);
     await mp.waitForTimeout(250);
     const w = await mp.evaluate(() => document.documentElement.scrollWidth);
@@ -161,7 +168,7 @@ const BASE = 'http://localhost:8099/index.html';
   await sp.goto('http://localhost:8099/host');
   const f = sp.frameLocator('#f');
   await f.locator('h1').first().waitFor();
-  await f.getByRole('link', { name: /Hava Nagila/ }).first().click();
+  await f.getByRole('link', { name: /Adam Harishon Niggun/ }).first().click();
   await f.locator('.sheet .sg .c').first().waitFor();
   await f.getByRole('button', { name: 'Add to favourites' }).click();
   await sp.waitForTimeout(150);

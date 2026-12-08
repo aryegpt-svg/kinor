@@ -9,7 +9,7 @@ import { useApp } from '../lib/store';
 import { usePrefs } from '../lib/prefs';
 import { useDocumentTitle } from '../lib/router';
 
-const QUICK = ['zemiros', 'kumzitz', 'nigunim', 'simcha', 'yom-tov', 'yiddish'];
+const QUICK = ['kumzitz', 'more-versions', 'niggunim', 'yiddish'];
 
 function Featured({ song }: { song: SongSummary }) {
   const prefs = usePrefs();
@@ -47,19 +47,22 @@ export function HomePage() {
   // A different featured song each day.
   const featured = useMemo(() => {
     const day = Math.floor(Date.now() / 86_400_000);
-    const pool = playable.filter((s) => s.categories.some((c) => ['zemiros', 'kumzitz', 'traditional', 'simcha'].includes(c)));
-    return (pool.length ? pool : playable)[day % Math.max(1, (pool.length ? pool : playable).length)];
+    return playable[day % Math.max(1, playable.length)];
   }, [playable]);
   const recent = (lib?.library.recent ?? []).map((r) => songById(r.songId)).filter((s): s is SongSummary => !!s).slice(0, 5);
   const cats = catalog!.categories;
-  const artists = catalog!.artists.filter((a) => a.id !== 'a-traditional').slice(0, 12);
+  // Artists with the most songs first.
+  const artists = useMemo(() => {
+    const count = (id: string) => catalog!.songs.filter((s) => s.artists.some((x) => x.id === id)).length;
+    return [...catalog!.artists].sort((a, b) => count(b.id) - count(a.id) || a.name.localeCompare(b.name)).slice(0, 12);
+  }, [catalog]);
 
   return (
     <div className="wrap page" style={{ paddingTop: 0 }}>
       <section className="hero">
         <div>
-          <h1>Guitar chords for the songs we sing together</h1>
-          <p className="lede">Zemiros, kumzitz, nigunim and simcha songs. Change the key, find the best capo, make hard chords easy, and play along hands-free.</p>
+          <h1>Kumzitz Book&nbsp;1, ready to play</h1>
+          <p className="lede">All {catalog!.songs.length} songs from Josh Davidovici’s Kumzitz Book 1. Change the key, find the best capo, make hard chords easy, and play along hands-free.</p>
           <SearchBox big />
           <div className="chips" style={{ marginTop: 16 }}>
             {QUICK.map((slug) => {
@@ -80,7 +83,7 @@ export function HomePage() {
 
       <section className="section-gap">
         <div className="sec-head">
-          <h2>Ready to play</h2>
+          <h2>From the book</h2>
           <Link to="browse">All {catalog!.songs.length} songs</Link>
         </div>
         <SongList songs={playable.slice(0, 8)} />

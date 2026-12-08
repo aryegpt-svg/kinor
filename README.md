@@ -1,10 +1,10 @@
 # Kinor · כינור
 
-Guitar chords for Jewish music: zemiros, kumzitz, nigunim, simcha and Yom Tov songs, along with Hebrew, Yiddish and international songs.
+Guitar chords for Jewish music. The catalogue is the 105 songs of **Kumzitz Book 1** by Josh Davidovici.
 
 Kinor lets you change a song's key, find the best capo, make hard chords easier while keeping the harmony, and play along with auto-scroll or hands-free. It also has a chord dictionary, strumming patterns, a tuner, a metronome, personal songbooks and a community review workflow.
 
-> **Content status.** The charts that ship with Kinor are our own harmonisations of public-domain melodies. Each one is marked **Unverified** until a musician checks it. Contemporary songs are listed in the catalogue only, with no chords or lyrics, until a licence or a reviewed community arrangement exists. See [docs/CONTENT_POLICY.md](docs/CONTENT_POLICY.md).
+> **Content status.** Every chart comes from Kumzitz Book 1 (© Josh Davidovici), converted from the PDF with chords and lyrics as printed, and marked **Unverified**. **Permission to publish the book, and the songs' lyrics and music, has not been confirmed: keep any deployment private until it is.** See [docs/CONTENT_POLICY.md](docs/CONTENT_POLICY.md).
 
 ## Quick start
 
@@ -62,17 +62,29 @@ Screenshots go to `test-results/`.
 |---|---|---|
 | `PORT` | `8787` | HTTP port |
 | `HOST` | `0.0.0.0` | Bind address |
-| `DATABASE_PATH` | `apps/server/kinor.db` | SQLite file. It is created and seeded on first start. |
+| `DATABASE_PATH` | `apps/server/kinor.db` | SQLite file. It is created and seeded on first start. A database seeded before the songbook import keeps its old songs: delete the file to reseed. |
 | `STATIC_DIR` | `apps/web/dist` | Built web app to serve |
 | `NODE_ENV` | | Set to `production` to mark cookies `Secure` (requires HTTPS) |
 | `KINOR_ADMIN_EMAIL` / `KINOR_ADMIN_PASSWORD` | | Creates the account, or promotes an existing one, as admin (password of at least 8 characters) |
+
+## The songbook
+
+The songs live as ChordPro files in `packages/core/content/kumzitz-book-1/`, one per song, with the chords as printed (shapes) and the book's page, key and capo lines as metadata. To rebuild them from the PDF:
+
+```bash
+pip install pdfplumber
+python3 scripts/import-book.py path/to/Kumzitz_book_1.pdf packages/core/content/kumzitz-book-1
+npm run book:data             # bundle the files into packages/core/src/book-data.ts
+```
+
+`scripts/import-book.py` reads character positions from the PDF (bold Courier = chords, Courier = lyrics) and places each chord over the letter beneath it. `scripts/book_fixes.py` holds the hand corrections; the import stops if one no longer applies. `packages/core/src/book.ts` turns the files into songs and arrangements and works out each capo (see the content policy). The tests check that every chart, played with its capo, shows exactly the printed chords, and that `book-data.ts` matches the files.
 
 ## Project layout
 
 ```
 packages/theory   Music theory engine (no UI, no I/O): notes, keys, chords, voicings,
                   transposition, capo ranking, Make It Easier, ChordPro, strumming
-packages/core     Domain types, seed catalogue, Hebrew-aware search
+packages/core     Domain types, the songbook catalogue (content/kumzitz-book-1/*.cho), Hebrew-aware search
 apps/server       Fastify + SQLite: auth, library, songbooks, submissions, review
 apps/web          React client (server mode and device-only preview mode)
 docs/             Architecture, content policy, roadmap

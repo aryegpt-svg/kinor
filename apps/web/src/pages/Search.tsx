@@ -59,7 +59,7 @@ export function SearchPage({ query }: { query: string }) {
         <div className="panel stack">
           <h3>Try</h3>
           <div className="chips">
-            {['Shalom Aleichem', 'שלום עליכם', 'Tumbalalaika', 'Carlebach', 'Am Dm E7', 'kumzitz', 'Ishay Ribo'].map((x) => (
+            {['Neshoma', 'Hinei Onoichi', 'Carlebach', 'Abie Rotenberg', 'Em B7 Em', 'Am Dm E Am', 'niggun'].map((x) => (
               <button key={x} className="chip" onClick={() => navigate('search', undefined, { q: x })} dir="auto">{x}</button>
             ))}
           </div>

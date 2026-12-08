@@ -146,6 +146,8 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-height: 32px; }
 .chip:hover { border-color: var(--ink-3); }
 .chip[aria-pressed=true] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip[aria-pressed=true] .muted { color: inherit; opacity: .75; }
+.versions { gap: 12px; flex-wrap: wrap; margin-top: 14px; }
 .chips.scroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
 .chips.scroll > * { flex: none; }
 .kbd { font: 600 12px/1 var(--sans); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; padding: 2px 6px; background: var(--surface); }

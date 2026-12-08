@@ -14,7 +14,7 @@
  */
 import { chordFitsKey, detectKey, inScale } from './analysis.js';
 import {
-  type Chord, chordToString, getQuality, parseChord, withQuality, withoutBass, triadType, chordNotes, chordShapeKey,
+  type Chord, chordToString, getQuality, isOptionalChord, parseChord, withQuality, withoutBass, triadType, chordNotes, chordShapeKey,
 } from './chords.js';
 import { fretsKey, transitionCost, isBarre } from './guitar.js';
 import { type Key, conventionalKey, keyDistance, keysEqual } from './keys.js';
@@ -584,7 +584,9 @@ export function transposeChordProText(source: string, semitones: number, key?: K
   if (keysEqual(from, to)) return { text: source, key: from };
   const text = source.replace(/\[([^\]]+)\]/g, (m, sym: string) => {
     const c = parseChord(sym.trim());
-    return c ? `[${chordToString(transposeChordInKey(c, { from, to }))}]` : m;
+    if (!c) return m;
+    const out = chordToString(transposeChordInKey(c, { from, to }));
+    return `[${isOptionalChord(sym) ? `(${out})` : out}]`;
   });
   return { text, key: to };
 }

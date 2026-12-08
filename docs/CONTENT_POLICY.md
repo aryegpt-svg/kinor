@@ -11,18 +11,24 @@ Every arrangement carries one of four statuses. The status is shown next to the 
 | **Verified** | A reviewer checked the chart against a reliable reference (the official recording, a licensed songbook, or the composer). | Reviewer or admin only |
 | **Community** | Sent by a user and approved by a reviewer as reasonable, but not checked against a reference. | Reviewer on approval |
 | **Awaiting review** | Sent and waiting for a reviewer. Only the sender and reviewers can see it. | Automatic on submission |
-| **Unverified** | Visible, but nobody has checked it against a reference. All seed charts start here. | Default for seed content |
+| **Unverified** | Visible, but nobody has checked it against a reference. Every chart from the songbook starts here. | Default for seed content |
 
 A chart is never marked Verified automatically. Approving a submission makes it Community unless the reviewer explicitly chooses "Approve as verified".
 
 ## What ships with the app
 
-* **Charts:** 12 songs whose melodies are traditional or in the public domain (Hava Nagila, Shalom Aleichem, Hevenu Shalom Aleichem, Siman Tov u'Mazal Tov, Tumbalalaika, Dayenu, Eliyahu Hanavi, Shalom Chaverim, Auld Lang Syne, Scarborough Fair, Red River Valley, Greensleeves). The harmonisations are our own: written for this project, not copied from any website or book. They are marked **Unverified** until a musician checks them.
-* **Catalogue entries:** contemporary songs by the artists listed in the brief (Mordechai Shapiro, Shmueli Ungar, Benny Friedman, Yaakov Shwekey, Avraham Fried, MBD, Lipa Schmeltzer, Eli Marcus, 8th Day, Zusha, Ishay Ribo, Akiva, Eitan Katz, Shlomo Carlebach, Simcha Leiner, Dovid Pearlman) appear with title, artist and category only. They have **no chords and no lyrics**. People can request them, which records demand for licensing.
+The whole catalogue is **Kumzitz Book 1** by Josh Davidovici (every page carries "Josh Davidovici copyright ©"), supplied by the project owner, who asked for the app to be built from this book only.
+
+* **105 songs, 117 arrangements.** The book has 106 song pages; Maskil Li'asaf is printed twice (pages 90 and 92) and kept once. Where the book gives a second key or a second version (Higher key, Lower key, Version 2, Variation, Simplified version), it becomes a second arrangement of the same song.
+* **Exactly as printed.** Titles, credited artists, lyrics, chord symbols, chord positions, labels ("2nd time", "Into the high part") and the author's notes come from the book. The importer places each chord over the letter it is printed above, using positions in the PDF. Hand corrections are listed one by one in `scripts/book_fixes.py`, each checked against the printed page. A test turns every chart back into the printed shapes and compares them with the book's chords.
+* **Keys and capos.** The book prints the chord shapes you play and a "Capo:" line that is a number, a range ("0-5") or a minimum ("2+"). Kinor stores concert pitch, so it picks a capo per song: the number if there is one; within a range, the capo that gives the key on the book's "Key:" line; otherwise the lowest. With that capo the song page shows the printed shapes. The page also shows the book's own Key and Capo lines next to the credit.
+* **Status.** Every chart is **Unverified**: nobody has checked it for Kinor against a recording.
+* **Not from the book:** the categories "More than one version", "Niggunim" (titles with "Niggun") and "Yiddish" (read from the lyrics), and the song language used by the language filter.
 
 ## Lyrics
 
-* Lyrics are shown only when the text is in the public domain, we hold a licence, or the sender confirmed they have the right to share it (the confirmation and its stated basis are stored with the submission).
+* The songbook's lyrics are shown as printed. Their rights status is recorded as **unknown** and every song page says so: the book is © Josh Davidovici, and the words and melodies belong to their writers and publishers. See open question 1.
+* For anything users add, lyrics are shown only when the sender confirmed they have the right to share them (the confirmation and its stated basis are stored with the submission).
 * If the sender does not confirm rights, the server strips the lyrics and keeps only chords and section labels.
 * Personal songs a user enters for themselves stay private to that user and are never published.
 
@@ -32,7 +38,7 @@ All sound in Kinor is synthesised in the browser: chord strums, arpeggios, metro
 
 ## Sources Kinor does not use
 
-Kinor does not scrape or import chords or lyrics from other chord sites, songbooks or lyric databases. Bulk imports require written permission from the rights holder.
+Kinor does not scrape chord sites or lyric databases. The one bulk import, Kumzitz Book 1, was done at the project owner's request from a copy they supplied. Any further bulk import needs written permission from the rights holder first.
 
 ## Reports and takedowns
 
@@ -42,7 +48,7 @@ Kinor does not scrape or import chords or lyrics from other chord sites, songboo
 
 ## Open questions that need a decision
 
-1. **Shalom Aleichem (Goldfarb, 1918).** The melody is in the public domain in the United States (published before 1929). Israel Goldfarb died in 1967, so in countries with a life + 70 years term it stays protected until the end of 2037. Before a launch outside the US, either get permission, limit the chart by region, or remove it.
-2. **Musical verification of the seed charts.** A guitarist should check all 14 seed arrangements against standard performances before any of them is marked Verified.
-3. **Licensing for contemporary repertoire.** Showing chords or lyrics for the contemporary artists' songs needs agreements with their publishers, or a licensing aggregator for lyrics and chord charts. Until then, contemporary songs stay catalogue-only, and community arrangements of them should be approved only where the submitter has those rights.
+1. **Permission for Kumzitz Book 1.** Before the catalogue is shown to anyone outside the project, get written permission from Josh Davidovici to publish the book's arrangements in Kinor. Lyrics and chord charts of most of these songs also need the agreement of their writers or music publishers (or a licensing aggregator). Until both are in place, keep the deployment private. If permission is refused, set `lyricsAuthorised` to false for the book's arrangements (the app then shows chords only) or remove the book.
+2. **Musical verification.** A guitarist should check the 117 arrangements, starting with the songs whose capo came from a range (see the "printed:" note on each song), before any is marked Verified.
+3. **Book inconsistencies to confirm.** Nishmas prints "Key: Gm" over chords in Am with no capo; Bisheim Hashem (Benny Friedman) prints "Key: Em" over chords in C with "Capo: 2+" (Kinor uses capo 2 for both versions); Yedid Nefesh and Shiru Lamelech print the key of their second version on the first. Kinor shows the chords as printed in each case.
 4. **Reviewer appointments.** Decide who may be a reviewer and who may mark charts Verified.

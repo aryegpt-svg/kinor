@@ -205,9 +205,13 @@ export class Store {
     return toArtist(r);
   }
 
+  /** Artist ids for a typed name: none when the name is left blank. */
+  private artistIdsFor(name: string | undefined): string[] {
+    return name?.trim() ? [this.findOrCreateArtist(name)] : [];
+  }
+
   private findOrCreateArtist(name: string): string {
     const clean = name.trim();
-    if (!clean) return 'a-traditional';
     const existing = (this.db.prepare('SELECT * FROM artists').all() as Row[]).map(toArtist)
       .find((a) => [a.name, ...(a.aliases ?? [])].some((x) => normalize(x) === normalize(clean)));
     if (existing) return existing.id;
@@ -396,7 +400,7 @@ export class Store {
     const id = uid('s');
     const song: Song = {
       id, slug: this.uniqueSongSlug(p.title), title: p.title.trim(), titleHebrew: p.titleHebrew?.trim() || undefined,
-      altTitles: [], artistIds: [this.findOrCreateArtist(p.artistName ?? '')], categories: (p.categories ?? []).filter((c) => this.categoryExists(c)),
+      altTitles: [], artistIds: this.artistIdsFor(p.artistName), categories: (p.categories ?? []).filter((c) => this.categoryExists(c)),
       language: p.language ?? 'hebrew', rights: { lyrics: 'user-owned', music: 'user-owned', basis: 'Private upload by the user, for personal use.' },
       ownerId: user.id, isPrivate: true,
     };
@@ -420,7 +424,7 @@ export class Store {
       if (p.titleHebrew !== undefined) this.db.prepare('UPDATE songs SET title_hebrew = ? WHERE id = ?').run(p.titleHebrew || null, songId);
       if (p.artistName !== undefined) {
         this.db.prepare('DELETE FROM song_artists WHERE song_id = ?').run(songId);
-        this.db.prepare('INSERT INTO song_artists (song_id, artist_id, position) VALUES (?,?,0)').run(songId, this.findOrCreateArtist(p.artistName));
+        for (const aid of this.artistIdsFor(p.artistName)) this.db.prepare('INSERT INTO song_artists (song_id, artist_id, position) VALUES (?,?,0)').run(songId, aid);
       }
       if (arr && (p.chordpro || p.key || p.capo !== undefined || p.bpm !== undefined || p.time)) {
         const converted = p.chordpro ? this.toConcert(toChordPro(p.chordpro), p) : { chordpro: String(arr.chordpro), key: p.key ? this.resolveKey(p.key, String(arr.chordpro)) : String(arr.key) };
@@ -498,7 +502,7 @@ export class Store {
         songId = uid('s');
         this.insertSong({
           id: songId, slug: this.uniqueSongSlug(p.title), title: p.title.trim(), titleHebrew: p.titleHebrew?.trim() || undefined, altTitles: [],
-          artistIds: [this.findOrCreateArtist(p.artistName ?? '')], categories: (p.categories ?? []).filter((c) => this.categoryExists(c)),
+          artistIds: this.artistIdsFor(p.artistName), categories: (p.categories ?? []).filter((c) => this.categoryExists(c)),
           language: p.language ?? 'hebrew',
           rights: lyricsAuthorised
             ? { lyrics: 'user-owned', music: 'user-owned', basis: `Submitter's confirmation: ${p.rightsConfirmation}` }

@@ -23,14 +23,14 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
   // Home
   await page.goto(BASE + '/');
   await page.waitForSelector('h1');
-  check(await page.locator('h1').first().textContent() === 'Guitar chords for the songs we sing together', 'home heading');
+  check((await page.locator('h1').first().textContent()).includes('Kumzitz Book'), 'home heading');
   check(await page.locator('.featured .dgm').count() >= 3, 'featured song shows chord diagrams');
   await shot('01-home');
 
-  // Search suggestions (Hebrew)
-  await page.locator('.top .searchbox input').fill('שלום');
+  // Search suggestions (a spelling the book doesn't use)
+  await page.locator('.top .searchbox input').fill('neshama');
   await page.waitForSelector('.suggest button');
-  check((await page.locator('.suggest').textContent()).includes('Shalom'), 'Hebrew search suggests Shalom songs');
+  check((await page.locator('.suggest').textContent()).includes('Neshoma'), 'search suggests Neshoma for "neshama"');
   await page.keyboard.press('Enter');
   await page.waitForSelector('text=Results for');
   check(await page.locator('.songs li').count() >= 2, 'search results page lists songs');
@@ -41,11 +41,12 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
   check((await page.locator('.songs').textContent()).length > 0, 'progression search returns songs');
 
   // Song page
-  await page.goto(BASE + '/song/hava-nagila');
+  await page.goto(BASE + '/song/hinei-onoichi');
   await page.waitForSelector('.sheet .sg .c');
   check(await page.locator('.chordstrip .dgm').count() >= 3, 'song page chord strip');
   check((await page.locator('.facts').textContent()).includes('Key'), 'song facts');
   check(await page.locator('.badge.unverified').count() >= 1, 'unverified status badge shown');
+  check(await page.locator('.versions .chip').count() === 2, 'both versions from the book are offered');
   await shot('02-song');
   const before = await page.locator('.chordstrip').textContent();
   await page.getByRole('button', { name: 'Beginner', exact: true }).first().click();
@@ -81,7 +82,7 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
   check(await page.locator('.song-grid .voicings .voicing').count() >= 3, 'diagrams view');
 
   // Play-along
-  await page.goto(BASE + '/song/tumbalalaika/play');
+  await page.goto(BASE + '/song/kah-echsof/play');
   await page.waitForSelector('.play .sheet');
   await shot('05-play');
   await page.getByRole('button', { name: 'Play-along settings' }).click();
@@ -103,13 +104,17 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
   check(top2 > top1, 'pedal/PageDown pages forward');
   await page.keyboard.press('Escape');
   await page.waitForSelector('.song-head');
-  check(page.url().endsWith('/song/tumbalalaika'), 'Escape closes play-along');
+  check(page.url().endsWith('/song/kah-echsof'), 'Escape closes play-along');
 
-  // Catalogue-only song
-  await page.goto(BASE + '/song/lemaan-achai');
-  await page.waitForSelector('text=No chord chart yet');
-  check(true, 'catalogue-only song explains why no chart');
-  await shot('07-no-chart');
+  // A second version from the book, with its own key
+  await page.goto(BASE + '/song/dov-ber');
+  await page.waitForSelector('.versions .chip');
+  check((await page.locator('.facts').textContent()).includes('Cm'), 'Dov Ber book version is in Cm with capo 3');
+  await page.locator('.versions .chip', { hasText: 'Higher key' }).click();
+  await page.waitForTimeout(150);
+  check((await page.locator('.facts').textContent()).includes('Gm'), 'higher-key version switches to Gm');
+  check((await page.locator('.chordstrip').textContent()).includes('Em'), 'higher-key version shows the printed Em shapes');
+  await shot('07-versions');
 
   // Chord dictionary, strumming, tools
   await page.goto(BASE + '/chords');
@@ -144,15 +149,23 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
   check(true, 'registration signs in');
 
   // Favourite + songbook from template
-  await page.goto(BASE + '/song/shalom-aleichem', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/song/neshoma', { waitUntil: 'networkidle' });
   await page.waitForSelector('.song-head');
   await page.getByRole('button', { name: 'Add to favourites' }).click();
   await page.waitForSelector('text=Added to favourites');
+  await page.getByRole('button', { name: 'Add to songbook' }).click();
+  await page.getByLabel('New songbook name').fill('Friday night');
+  await page.getByRole('button', { name: 'Create and add' }).click();
+  await page.waitForSelector('text=Added to Friday night');
   await page.goto(BASE + '/library', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'New songbook' }).click();
   await page.locator('.dialog').getByRole('button', { name: 'Create' }).click();
+  await page.waitForSelector('text=Shabbos table');
+  check(true, 'songbook created from a template');
+  await page.goto(BASE + '/library', { waitUntil: 'networkidle' });
+  await page.getByRole('link', { name: /^Friday night/ }).click();
   await page.waitForSelector('text=Play through');
-  check(await page.locator('ol.songs li').count() >= 1, 'Shabbos songbook created with suggested songs');
+  check(await page.locator('ol.songs li').count() === 1, 'songbook holds the song added from its page');
   await shot('11-songbook');
   await page.getByRole('button', { name: 'Create share link' }).click();
   await page.waitForSelector('input[aria-label="Share link"]');
@@ -178,10 +191,10 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
 
   // Submit a new song for review
   await page.goto(BASE + '/new?type=new-song');
-  await page.getByLabel('Title *').fill('Ani Maamin (my melody)');
-  await page.locator('textarea.code').fill('[Am]Ani ma\'amin [Dm]be\'emuna [E7]shleima [Am]');
+  await page.getByLabel('Title *').fill('A Niggun of My Own');
+  await page.locator('textarea.code').fill('[Am]Lai lai [Dm]lai, my own [E7]words [Am]here');
   await page.getByText('I have the right to share these lyrics').click();
-  await page.getByLabel('How do you have the right? *').fill('Liturgical text (Rambam); melody is my own');
+  await page.getByLabel('How do you have the right? *').fill('I wrote these words and this melody');
   await page.getByRole('button', { name: 'Send for review' }).click();
   await page.waitForSelector('text=Sent for review');
   check(true, 'submission sent');
@@ -199,19 +212,19 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
   await page.locator('form button.btn.primary').click();
   await page.waitForSelector('text=Hello, Admin');
   await page.goto(BASE + '/review');
-  await page.waitForSelector('text=Ani Maamin');
+  await page.waitForSelector('text=A Niggun of My Own');
   await shot('13-review');
   await page.getByRole('button', { name: 'Approve', exact: true }).first().click();
   await page.waitForSelector('text=Approved as community submitted');
-  await page.goto(BASE + '/search?q=' + encodeURIComponent('Ani Maamin'));
+  await page.goto(BASE + '/search?q=' + encodeURIComponent('Niggun of My Own'));
   await page.waitForSelector('.songs li');
-  check((await page.locator('.songs').textContent()).includes('Ani Maamin'), 'approved song is public');
+  check((await page.locator('.songs').textContent()).includes('A Niggun of My Own'), 'approved song is public');
 
   // Mobile
   const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const mp = await m.newPage();
   mp.on('pageerror', (e) => errors.push(`[mobile pageerror] ${e.message}`));
-  for (const [name, path] of [['20-m-home', '/'], ['21-m-song', '/song/eliyahu-hanavi'], ['22-m-play', '/song/eliyahu-hanavi/play'], ['23-m-browse', '/browse'], ['24-m-tools', '/tools']]) {
+  for (const [name, path] of [['20-m-home', '/'], ['21-m-song', '/song/tefila-leoni'], ['22-m-play', '/song/tefila-leoni/play'], ['23-m-browse', '/browse'], ['24-m-tools', '/tools']]) {
     await mp.goto(BASE + path);
     await mp.waitForTimeout(400);
     const overflow = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -219,7 +232,7 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
     await mp.screenshot({ path: `${OUT}/${name}.png` });
   }
 
-  await mp.goto(BASE + '/song/hava-nagila');
+  await mp.goto(BASE + '/song/hinei-onoichi');
   await mp.waitForSelector('.sheet');
   await mp.getByRole('button', { name: 'Beginner', exact: true }).first().click();
   await mp.locator('.toolbar .btn.narrow-only').click();
@@ -235,7 +248,7 @@ const check = (cond, msg) => { if (cond) log('ok  ', msg); else { failures++; co
   // Dark theme
   const d = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: 'dark' });
   const dp = await d.newPage();
-  await dp.goto(BASE + '/song/shalom-aleichem');
+  await dp.goto(BASE + '/song/kah-echsof');
   await dp.waitForSelector('.sheet');
   await dp.screenshot({ path: `${OUT}/30-dark-song.png` });
 

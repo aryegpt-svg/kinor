@@ -7,10 +7,10 @@ import { useApp, useAsync } from '../lib/store';
 import { navigate, useDocumentTitle } from '../lib/router';
 
 export const TEMPLATES: { kind: SongbookKind; name: string; description: string; category?: string }[] = [
-  { kind: 'shabbos', name: 'Shabbos table', description: 'Zemiros for Friday night and Shabbos day.', category: 'zemiros' },
-  { kind: 'kumzitz', name: 'Kumzitz', description: 'Slow, soulful songs for singing together.', category: 'kumzitz' },
-  { kind: 'wedding', name: 'Wedding & simcha', description: 'Dancing songs for the chuppah and the simcha.', category: 'simcha' },
-  { kind: 'yom-tov', name: 'Yom Tov', description: 'Songs for the festivals.', category: 'yom-tov' },
+  { kind: 'shabbos', name: 'Shabbos table', description: 'Zemiros for Friday night and Shabbos day.' },
+  { kind: 'kumzitz', name: 'Kumzitz', description: 'Slow, soulful songs for singing together.' },
+  { kind: 'wedding', name: 'Wedding & simcha', description: 'Dancing songs for the chuppah and the simcha.' },
+  { kind: 'yom-tov', name: 'Yom Tov', description: 'Songs for the festivals.' },
   { kind: 'setlist', name: 'Setlist', description: 'Songs in the order you will play them.' },
   { kind: 'custom', name: 'My songbook', description: '' },
 ];

@@ -4,7 +4,7 @@
 
 * Monorepo, TypeScript, tests.
 * Music theory engine: spelled notes, keys including Jewish modes, 35 chord qualities, key-aware transposition, voicing library with validation and difficulty, capo ranking, Make It Easier, key detection, ChordPro and chords-over-lyrics parsing, strumming patterns.
-* Domain types, seed catalogue (14 categories, 19 artists, 33 songs, 12 public-domain charts), Hebrew-aware search.
+* Domain types, Hebrew-aware search.
 
 ## Phase 2: Product ✅ (this delivery)
 
@@ -17,14 +17,15 @@
   * library, songbook templates (Shabbos, Kumzitz, Wedding, Yom Tov, set list), upload and editor, community requests, reviewer pages
   * dark mode, phone layout, print styles, offline caching
 * Single-file device-only preview.
+* Catalogue replaced by Kumzitz Book 1 (105 songs, 117 arrangements), imported from the PDF with chord positions as printed, plus a version switch for songs the book gives in two keys or versions.
 
 ## Phase 3: Content and trust (next)
 
 Needs decisions from the project owner (see [CONTENT_POLICY.md](CONTENT_POLICY.md#open-questions-that-need-a-decision)).
 
-* Musician verification of the 14 seed arrangements. Mark them Verified only after that check.
-* Licensing: publisher agreements or a lyrics/chords licensing aggregator for contemporary repertoire. Store licence references per arrangement.
-* More public-domain repertoire (zemiros, nigunim, Yom Tov), each one sourced and reviewed.
+* Written permission from Josh Davidovici for Kumzitz Book 1, and agreements with the songs' publishers (or a licensing aggregator). Store licence references per arrangement. Until then the deployment stays private.
+* Musician verification of the 117 book arrangements. Mark them Verified only after that check.
+* Further books or repertoire, each with permission, sourced and reviewed.
 * Reviewer tools: side-by-side diff for corrections, reviewer roles per category, trust levels for frequent contributors.
 * Email: verification, password reset, notifications when a submission is reviewed.
 * Export and import of a device library (JSON or ChordPro zip) so preview users can move to an account.
